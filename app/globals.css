@@ -1,6 +1,19 @@
 @import "tailwindcss/index.css";
 @variant dark (&:where(.dark, .dark *));
+@theme {
+  --max-width-container: 1800px;
+}
 
+@layer components {
+  .container-main {
+    width: 100%;
+    max-width: var(--max-width-container);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(1.5rem, 4vw, 5rem);
+    padding-right: clamp(1.5rem, 4vw, 5rem);
+  }
+}
 :root {
   --color-emerald: #00e5a0;
   --color-cyan: #00c2ff;
