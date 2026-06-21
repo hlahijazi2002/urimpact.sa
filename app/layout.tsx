@@ -129,6 +129,45 @@ export default function RootLayout({
             `,
           }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "@id": "https://urimpact.sa/#organization",
+                  name: "URIMPACT",
+                  url: "https://urimpact.sa",
+                  logo: "https://urimpact.sa/logo.png",
+                  description:
+                    "AI-powered sustainability platform for GHG accounting, ESG management, and Net Zero planning across the Middle East.",
+                  address: {
+                    "@type": "PostalAddress",
+                    addressCountry: "SA",
+                  },
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    contactType: "customer support",
+                    email: "info@urimpact.sa",
+                  },
+                  sameAs: ["https://www.linkedin.com/company/urimpact/"],
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": "https://urimpact.sa/#website",
+                  url: "https://urimpact.sa",
+                  name: "URIMPACT",
+                  publisher: {
+                    "@id": "https://urimpact.sa/#organization",
+                  },
+                  inLanguage: ["en-SA", "ar-SA"],
+                },
+              ],
+            }),
+          }}
+        />
       </head>
       <body
         className={`${dmSans.variable} ${tajawal.variable} font-sans antialiased`}
