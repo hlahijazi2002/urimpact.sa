@@ -1,10 +1,50 @@
 "use client";
 import { motion } from "framer-motion";
 import { useLang } from "../context/LangContext";
+import { useTheme } from "../context/ThemeContext";
 import { content } from "../data/content";
+
+// Slow-drifting topographic lines — adapts colors for light vs dark mode.
+function TopographicBackground({ isDark }: { isDark: boolean }) {
+  const lines = [
+    "M-100,60 C150,20 350,100 600,60 S950,20 1200,60",
+    "M-100,140 C200,100 400,180 650,140 S1000,100 1200,140",
+    "M-100,220 C180,180 420,260 660,220 S980,180 1200,220",
+  ];
+  const colors = isDark ? ["#00C2FF", "#00E5A0"] : ["#A5F3FC", "#A7F3D0"];
+
+  return (
+    <svg
+      viewBox="0 0 1200 280"
+      preserveAspectRatio="none"
+      className={`absolute inset-0 w-full h-full pointer-events-none ${
+        isDark ? "opacity-[0.25]" : "opacity-[0.5]"
+      }`}
+    >
+      {lines.map((d, i) => (
+        <motion.path
+          key={i}
+          d={d}
+          fill="none"
+          stroke={colors[i % 2]}
+          strokeWidth="1"
+          initial={{ x: 0 }}
+          animate={{ x: [0, -40, 0] }}
+          transition={{
+            duration: 14 + i * 3,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </svg>
+  );
+}
 
 export default function CTA() {
   const { lang, t } = useLang();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const c = content.cta;
   const isAr = lang === "ar";
 
@@ -15,14 +55,10 @@ export default function CTA() {
     >
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-[#00E5A0]/10 via-[#050D0A] to-[#00C2FF]/10" />
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,229,160,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,1) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#00E5A0]/10 rounded-full blur-3xl" />
+      </div>
+      <div className="absolute top-0 left-0 right-0 bottom-0">
+        <TopographicBackground isDark={isDark} />
       </div>
 
       <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">

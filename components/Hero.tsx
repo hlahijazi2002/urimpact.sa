@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
@@ -78,6 +79,44 @@ function DashboardMockup({ isAr }: { isAr: boolean }) {
   );
 }
 
+function AnimatedStat({ value, label }: { value: string; label: string }) {
+  const match = value.match(/(\d+)(?:–(\d+))?%/);
+  const [display, setDisplay] = useState(
+    match ? (match[2] ? "0–0%" : "0%") : value,
+  );
+  const [started, setStarted] = useState(false);
+
+  const start = () => {
+    if (started || !match) return;
+    setStarted(true);
+    const end1 = parseInt(match[1]);
+    const end2 = match[2] ? parseInt(match[2]) : null;
+    const duration = 1200;
+    const startTime = performance.now();
+
+    function tick(now: number) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const cur1 = Math.round(end1 * eased);
+      setDisplay(
+        end2 !== null ? `${cur1}–${Math.round(end2 * eased)}%` : `${cur1}%`,
+      );
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  };
+
+  return (
+    <motion.div
+      onViewportEnter={start}
+      viewport={{ once: true, margin: "-50px" }}
+      className="space-y-1"
+    >
+      <div className="text-3xl font-black text-[#00E5A0]">{display}</div>
+      <div className="text-white/40 text-xs">{label}</div>
+    </motion.div>
+  );
+}
 export default function Hero() {
   const { lang, t } = useLang();
   const h = content.hero;
@@ -159,12 +198,7 @@ export default function Hero() {
           {/* Stats */}
           <motion.div {...fadeUp(0.5)} className={`flex gap-8 pt-4 `}>
             {h.stats.map((stat, i) => (
-              <div key={i} className={`space-y-1 `}>
-                <div className="text-3xl font-black text-[#00E5A0]">
-                  {stat.value}
-                </div>
-                <div className="text-white/40 text-xs">{t(stat.label)}</div>
-              </div>
+              <AnimatedStat key={i} value={stat.value} label={t(stat.label)} />
             ))}
           </motion.div>
 

@@ -215,7 +215,11 @@ export default function Frameworks() {
                   whileInView={{ opacity: 1, scale: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.07, duration: 0.4 }}
-                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileHover={{
+                    scale: 1.05,
+                    y: -4,
+                    boxShadow: "0 12px 32px rgba(0,229,160,0.18)",
+                  }}
                   className={`
                     relative flex flex-col justify-between p-4 rounded-2xl border
                     cursor-default group overflow-hidden transition-all duration-300

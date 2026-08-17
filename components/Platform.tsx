@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
@@ -10,8 +10,17 @@ export default function Platform() {
   const pl = content.platform;
   const isAr = lang === "ar";
   const [active, setActive] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const activeModule = pl.modules[active];
+
+  useEffect(() => {
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      setActive((prev) => (prev + 1) % pl.modules.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [isPaused, pl.modules.length]);
 
   return (
     <section
@@ -58,13 +67,17 @@ export default function Platform() {
         </div>
 
         {/* Tab Selector */}
-        <div className={`flex flex-wrap gap-2 mb-12 `}>
+        <div
+          className={`flex flex-wrap gap-2 mb-12 `}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           {pl.modules.map((mod, i) => (
             <motion.button
               key={mod.id}
               onClick={() => setActive(i)}
               whileTap={{ scale: 0.97 }}
-              className={`flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-medium transition-all duration-300 ${
+              className={`relative overflow-hidden flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-medium transition-all duration-300 ${
                 active === i
                   ? "border-transparent text-[#050D0A] shadow-lg"
                   : "border-white/10 text-white/50 hover:text-white hover:border-white/20 bg-transparent"
@@ -81,6 +94,16 @@ export default function Platform() {
                 <Icon name={mod.icon} size={24} />
               </span>
               {t(mod.title)}
+              {active === i && !isPaused && (
+                <motion.span
+                  key={active}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 5, ease: "linear" }}
+                  style={{ transformOrigin: isAr ? "right" : "left" }}
+                  className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#050D0A]/30"
+                />
+              )}
             </motion.button>
           ))}
         </div>

@@ -3,6 +3,67 @@ import { motion } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
 
+// One step — darkens/lights up automatically in sequence
+// the moment the section comes into view (no scroll-tracking needed).
+function StepCard({
+  step,
+  index,
+  total,
+  isAr,
+}: {
+  step: {
+    num: string;
+    title: { en: string; ar: string };
+    desc: { en: string; ar: string };
+  };
+  index: number;
+  total: number;
+  isAr: boolean;
+}) {
+  const { t } = useLang();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0.3 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.4, delay: index * 0.35 }}
+      className={`relative group text-center ${isAr ? "text-right lg:text-right" : ""}`}
+    >
+      <div className="relative flex justify-center mb-6">
+        <motion.div
+          initial={{
+            borderColor: "rgba(0,229,160,0.15)",
+            boxShadow: "0 0 0px rgba(0,229,160,0)",
+          }}
+          whileInView={{
+            borderColor: "rgba(0,229,160,0.7)",
+            boxShadow: "0 0 24px rgba(0,229,160,0.35)",
+          }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.4, delay: index * 0.35 }}
+          className="relative w-16 h-16 rounded-2xl bg-[#0A1A14] border flex items-center justify-center"
+        >
+          <span className="text-[#00E5A0] font-black text-lg">{step.num}</span>
+        </motion.div>
+        {index < total - 1 && (
+          <div
+            className={`absolute top-1/2 ${isAr ? "left-0 -translate-x-full" : "right-0 translate-x-full"} -translate-y-1/2 hidden lg:flex items-center`}
+          >
+            <div className="w-8 h-px bg-[#00E5A0]/30" />
+            <div
+              className={`w-0 h-0 border-t-4 border-b-4 border-transparent ${isAr ? "border-r-4 border-r-[#00E5A0]/30 rotate-180" : "border-l-4 border-l-[#00E5A0]/30"}`}
+            />
+          </div>
+        )}
+      </div>
+
+      <h3 className="text-white font-bold text-lg mb-2">{t(step.title)}</h3>
+      <p className="text-white/40 text-sm leading-relaxed">{t(step.desc)}</p>
+    </motion.div>
+  );
+}
+
 export default function HowItWorks() {
   const { lang, t } = useLang();
   const h = content.howItWorks;
@@ -46,50 +107,34 @@ export default function HowItWorks() {
 
         {/* Steps */}
         <div className="relative">
-          {/* Connector line */}
+          {/* Connector line — dim base track */}
           <div
-            className={`absolute top-16 ${isAr ? "right-0" : "left-0"} right-0 h-px bg-gradient-to-r from-transparent via-[#00E5A0]/30 to-transparent hidden lg:block`}
+            className={`absolute top-16 left-0 right-0 h-px bg-white/10 hidden lg:block`}
+          />
+          {/* Connector line — fills in once, timed with the last step */}
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{
+              duration: 0.4 + (h.steps.length - 1) * 0.35,
+              ease: "linear",
+            }}
+            style={{ transformOrigin: isAr ? "right" : "left" }}
+            className="absolute top-16 left-0 right-0 h-px bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] hidden lg:block"
           />
 
           <div
             className={`grid lg:grid-cols-5 gap-8 ${isAr ? "direction-rtl" : ""}`}
           >
             {h.steps.map((step, i) => (
-              <motion.div
+              <StepCard
                 key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: i * 0.12 }}
-                className={`relative group text-center ${isAr ? "text-right lg:text-right" : ""}`}
-              >
-                {/* Number bubble */}
-                <div className="relative flex justify-center mb-6">
-                  <div className="relative w-16 h-16 rounded-2xl bg-[#0A1A14] border border-[#00E5A0]/30 flex items-center justify-center group-hover:border-[#00E5A0]/60 transition-all duration-300 group-hover:shadow-[0_0_24px_rgba(0,229,160,0.2)]">
-                    <span className="text-[#00E5A0] font-black text-lg">
-                      {step.num}
-                    </span>
-                  </div>
-                  {/* Arrow connector (desktop) */}
-                  {i < h.steps.length - 1 && (
-                    <div
-                      className={`absolute top-1/2 ${isAr ? "left-0 -translate-x-full" : "right-0 translate-x-full"} -translate-y-1/2 hidden lg:flex items-center`}
-                    >
-                      <div className="w-8 h-px bg-[#00E5A0]/30" />
-                      <div
-                        className={`w-0 h-0 border-t-4 border-b-4 border-transparent ${isAr ? "border-r-4 border-r-[#00E5A0]/30 rotate-180" : "border-l-4 border-l-[#00E5A0]/30"}`}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <h3 className="text-white font-bold text-lg mb-2">
-                  {t(step.title)}
-                </h3>
-                <p className="text-white/40 text-sm leading-relaxed">
-                  {t(step.desc)}
-                </p>
-              </motion.div>
+                step={step}
+                index={i}
+                total={h.steps.length}
+                isAr={isAr}
+              />
             ))}
           </div>
         </div>

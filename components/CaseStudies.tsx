@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
@@ -9,6 +9,15 @@ export default function CaseStudies() {
   const cs = content.caseStudies;
   const isAr = lang === "ar";
   const [active, setActive] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      setActive((prev) => (prev + 1) % cs.cases.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [isPaused, cs.cases.length]);
 
   return (
     <section
@@ -41,18 +50,32 @@ export default function CaseStudies() {
         </div>
 
         {/* Industry tabs */}
-        <div className={`flex gap-2 mb-10 flex-wrap `}>
+        <div
+          className={`relative flex gap-2 mb-10 flex-wrap `}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           {cs.cases.map((c, i) => (
             <button
               key={i}
               onClick={() => setActive(i)}
-              className={`px-5 py-2.5 rounded-xl text-sm font-medium border transition-all duration-300 ${
+              className={`relative overflow-hidden px-5 py-2.5 rounded-xl text-sm font-medium border transition-all duration-300 ${
                 active === i
                   ? "bg-[#00E5A0] text-[#050D0A] border-transparent"
                   : "border-white/10 text-white/50 hover:text-white hover:border-white/20"
               }`}
             >
               {t(c.industry)}
+              {active === i && !isPaused && (
+                <motion.span
+                  key={active}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 5, ease: "linear" }}
+                  style={{ transformOrigin: isAr ? "right" : "left" }}
+                  className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#050D0A]/30"
+                />
+              )}
             </button>
           ))}
         </div>
