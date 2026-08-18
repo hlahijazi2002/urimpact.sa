@@ -58,34 +58,28 @@ export default function Problem() {
           </motion.div>
         </div>
 
-        {/* Problem Cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Problem points — no card, just a shared top border with dividers */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-white/10">
           {p.cards.map((card, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: i * 0.1 }}
-              className={`group relative bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-2xl p-6 hover:border-[#00E5A0]/30 transition-all duration-300 overflow-hidden ${isAr ? "text-right" : ""}`}
+              className={`group relative py-8 px-5 ${
+                isAr ? "text-right border-r" : "border-l"
+              } border-white/10 first:border-0`}
             >
-              {/* Hover glow */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#00E5A0]/0 to-[#00E5A0]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-              <div className="relative z-10">
-                <div className="text-3xl mb-4">
-                  <Icon name={card.icon} size={24} />
-                </div>
-                <h3 className="text-white font-bold text-base mb-2">
-                  {t(card.title)}
-                </h3>
-                <p className="text-white/50 text-sm leading-relaxed">
-                  {t(card.desc)}
-                </p>
+              <div className="text-3xl mb-4 text-[#00E5A0]">
+                <Icon name={card.icon} size={24} />
               </div>
-
-              {/* Corner accent */}
-              <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-[#00E5A0]/10 to-transparent rounded-bl-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
+              <h3 className="text-white font-bold text-base mb-2">
+                {t(card.title)}
+              </h3>
+              <p className="text-white/50 text-sm leading-relaxed">
+                {t(card.desc)}
+              </p>
             </motion.div>
           ))}
         </div>

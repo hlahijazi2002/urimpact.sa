@@ -57,7 +57,7 @@ export default function AIAnalytics() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className={`group relative p-6 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent hover:border-[#7B61FF]/40 transition-all duration-300 overflow-hidden ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""} ${isAr ? "text-right" : ""}`}
+              className={`group relative p-6 rounded-2xl border-l-2 border-[#7B61FF]/30 bg-[#7B61FF]/[0.04] hover:bg-[#7B61FF]/[0.08] transition-all duration-300 overflow-hidden ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""} ${isAr ? "text-right" : ""}`}
             >
               <div className="absolute inset-0 bg-gradient-to-br from-[#7B61FF]/0 to-[#7B61FF]/8 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
