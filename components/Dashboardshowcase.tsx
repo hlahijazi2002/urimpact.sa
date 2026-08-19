@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useLang } from "../context/LangContext";
@@ -173,7 +173,20 @@ export default function DashboardShowcase() {
   const { lang, t } = useLang();
   const isAr = lang === "ar";
   const [active, setActive] = useState<TabId>("dashboard");
+  const [isPaused, setIsPaused] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
   const activeTab = tabs.find((tb) => tb.id === active) as Tab;
+
+  useEffect(() => {
+    if (isPaused || !autoPlay) return;
+    const interval = setInterval(() => {
+      setActive((prev) => {
+        const idx = tabs.findIndex((tb) => tb.id === prev);
+        return tabs[(idx + 1) % tabs.length].id;
+      });
+    }, 9000);
+    return () => clearInterval(interval);
+  }, [isPaused, autoPlay]);
 
   return (
     <section
@@ -237,12 +250,17 @@ export default function DashboardShowcase() {
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1 }}
           className="flex flex-wrap gap-2 mb-3"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
         >
           {tabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActive(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all duration-300 ${
+              onClick={() => {
+                setActive(tab.id);
+                setAutoPlay(false);
+              }}
+              className={`relative overflow-hidden flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all duration-300 ${
                 active === tab.id
                   ? "bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] shadow-[0_0_20px_rgba(0,229,160,0.3)]"
                   : "border border-white/10 bg-white/[0.03] text-white/50 hover:text-white hover:border-white/25"
@@ -250,6 +268,16 @@ export default function DashboardShowcase() {
             >
               {tab.icon}
               <span>{t(tab.label)}</span>
+              {active === tab.id && !isPaused && autoPlay && (
+                <motion.span
+                  key={active}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 9, ease: "linear" }}
+                  style={{ transformOrigin: isAr ? "right" : "left" }}
+                  className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#050D0A]/30"
+                />
+              )}
             </button>
           ))}
         </motion.div>

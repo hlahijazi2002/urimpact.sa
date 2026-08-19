@@ -273,26 +273,38 @@ function MagneticButton({ href, label }: { href: string; label: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const [style, setStyle] = useState({});
 
-  function handleMove(e: React.MouseEvent<HTMLAnchorElement>) {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    setStyle({ transform: `translate(${x * 0.25}px, ${y * 0.3}px)` });
-  }
+  useEffect(() => {
+    const RADIUS = 120;
 
-  function handleLeave() {
-    setStyle({ transform: "translate(0px, 0px)" });
-  }
+    function handleMove(e: MouseEvent) {
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const dx = e.clientX - centerX;
+      const dy = e.clientY - centerY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < RADIUS) {
+        const pull = (1 - dist / RADIUS) * 0.5;
+        setStyle({
+          transform: `translate(${dx * pull}px, ${dy * pull}px)`,
+        });
+      } else {
+        setStyle({ transform: "translate(0px, 0px)" });
+      }
+    }
+
+    window.addEventListener("mousemove", handleMove);
+    return () => window.removeEventListener("mousemove", handleMove);
+  }, []);
 
   return (
     <a
       ref={ref}
       href={href}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      style={{ ...style, transition: "transform 0.2s ease-out" }}
+      style={{ ...style, transition: "transform 0.15s ease-out" }}
       className="group px-8 py-4 rounded-xl bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] font-bold text-base hover:shadow-[0_0_40px_rgba(0,229,160,0.4)] transition-shadow duration-300 inline-flex items-center gap-2"
     >
       {label}
