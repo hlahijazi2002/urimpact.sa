@@ -11,16 +11,17 @@ export default function Platform() {
   const isAr = lang === "ar";
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
 
   const activeModule = pl.modules[active];
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || !autoPlay) return;
     const interval = setInterval(() => {
       setActive((prev) => (prev + 1) % pl.modules.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, [isPaused, pl.modules.length]);
+  }, [isPaused, autoPlay, pl.modules.length]);
 
   return (
     <section
@@ -75,7 +76,10 @@ export default function Platform() {
           {pl.modules.map((mod, i) => (
             <motion.button
               key={mod.id}
-              onClick={() => setActive(i)}
+              onClick={() => {
+                setActive(i);
+                setAutoPlay(false);
+              }}
               whileTap={{ scale: 0.97 }}
               className={`relative overflow-hidden flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-medium transition-all duration-300 ${
                 active === i
@@ -94,7 +98,7 @@ export default function Platform() {
                 <Icon name={mod.icon} size={24} />
               </span>
               {t(mod.title)}
-              {active === i && !isPaused && (
+              {active === i && !isPaused && autoPlay && (
                 <motion.span
                   key={active}
                   initial={{ scaleX: 0 }}

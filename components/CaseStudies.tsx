@@ -10,14 +10,15 @@ export default function CaseStudies() {
   const isAr = lang === "ar";
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || !autoPlay) return;
     const interval = setInterval(() => {
       setActive((prev) => (prev + 1) % cs.cases.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, [isPaused, cs.cases.length]);
+  }, [isPaused, autoPlay, cs.cases.length]);
 
   return (
     <section
@@ -58,7 +59,10 @@ export default function CaseStudies() {
           {cs.cases.map((c, i) => (
             <button
               key={i}
-              onClick={() => setActive(i)}
+              onClick={() => {
+                setActive(i);
+                setAutoPlay(false);
+              }}
               className={`relative overflow-hidden px-5 py-2.5 rounded-xl text-sm font-medium border transition-all duration-300 ${
                 active === i
                   ? "bg-[#00E5A0] text-[#050D0A] border-transparent"
@@ -66,7 +70,7 @@ export default function CaseStudies() {
               }`}
             >
               {t(c.industry)}
-              {active === i && !isPaused && (
+              {active === i && !isPaused && autoPlay && (
                 <motion.span
                   key={active}
                   initial={{ scaleX: 0 }}

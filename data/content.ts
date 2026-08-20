@@ -179,7 +179,7 @@ export const content = {
       {
         id: "nbs",
         icon: "nbs-module" as IconName,
-        color: "#39D353",
+        color: "#00E5A0",
         title: {
           en: "Nature-Based Solutions",
           ar: "الحلول القائمة على الطبيعة",

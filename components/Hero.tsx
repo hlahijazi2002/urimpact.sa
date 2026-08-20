@@ -1,9 +1,119 @@
 "use client";
-import { useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLang } from "../context/LangContext";
+import { useTheme } from "../context/ThemeContext";
 import { content } from "../data/content";
 import Image from "next/image";
+
+function ParticleNetwork({ isDark }: { isDark: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = (canvas.width = canvas.offsetWidth);
+    let height = (canvas.height = canvas.offsetHeight);
+    let mouse = { x: -1000, y: -1000 };
+
+    const COUNT = 55;
+    const cols = Math.ceil(Math.sqrt((COUNT * width) / height));
+    const rows = Math.ceil(COUNT / cols);
+    const cellW = width / cols;
+    const cellH = height / rows;
+
+    const particles = Array.from({ length: COUNT }, (_, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      return {
+        x: col * cellW + cellW / 2 + (Math.random() - 0.5) * cellW * 0.8,
+        y: row * cellH + cellH / 2 + (Math.random() - 0.5) * cellH * 0.8,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+      };
+    });
+
+    function onResize() {
+      width = canvas!.width = canvas!.offsetWidth;
+      height = canvas!.height = canvas!.offsetHeight;
+    }
+    function onMove(e: MouseEvent) {
+      const rect = canvas!.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    }
+    function onLeave() {
+      mouse.x = -1000;
+      mouse.y = -1000;
+    }
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseleave", onLeave);
+
+    let raf: number;
+    function tick() {
+      ctx!.clearRect(0, 0, width, height);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const distToMouse = Math.sqrt(dx * dx + dy * dy);
+        if (distToMouse < 120) {
+          p.x += dx * 0.01;
+          p.y += dy * 0.01;
+        }
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i];
+          const b = particles[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 170) {
+            const base = isDark ? "0,229,160" : "5,120,80";
+            ctx!.strokeStyle = `rgba(${base},${(isDark ? 0.2 : 0.35) * (1 - dist / 170)})`;
+            ctx!.lineWidth = 1.2;
+            ctx!.beginPath();
+            ctx!.moveTo(a.x, a.y);
+            ctx!.lineTo(b.x, b.y);
+            ctx!.stroke();
+          }
+        }
+        ctx!.fillStyle = isDark ? "rgba(0,229,160,0.5)" : "rgba(5,120,80,0.6)";
+        ctx!.beginPath();
+        ctx!.arc(particles[i].x, particles[i].y, 1.6, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+
+      raf = requestAnimationFrame(tick);
+    }
+    tick();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+    };
+  }, [isDark]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full"
+      style={{ pointerEvents: "auto" }}
+    />
+  );
+}
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 30 },
@@ -117,10 +227,107 @@ function AnimatedStat({ value, label }: { value: string; label: string }) {
     </motion.div>
   );
 }
+
+function TiltCard({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [style, setStyle] = useState({});
+
+  function handleMove(e: React.MouseEvent<HTMLDivElement>) {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateY = ((x - centerX) / centerX) * 6;
+    const rotateX = -((y - centerY) / centerY) * 6;
+    setStyle({
+      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`,
+    });
+  }
+
+  function handleLeave() {
+    setStyle({
+      transform: "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)",
+    });
+  }
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      style={{
+        ...style,
+        transition: "transform 0.2s ease-out",
+        transformStyle: "preserve-3d",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function MagneticButton({ href, label }: { href: string; label: string }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [style, setStyle] = useState({});
+
+  useEffect(() => {
+    const RADIUS = 120;
+
+    function handleMove(e: MouseEvent) {
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const dx = e.clientX - centerX;
+      const dy = e.clientY - centerY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < RADIUS) {
+        const pull = (1 - dist / RADIUS) * 0.5;
+        setStyle({
+          transform: `translate(${dx * pull}px, ${dy * pull}px)`,
+        });
+      } else {
+        setStyle({ transform: "translate(0px, 0px)" });
+      }
+    }
+
+    window.addEventListener("mousemove", handleMove);
+    return () => window.removeEventListener("mousemove", handleMove);
+  }, []);
+
+  return (
+    <a
+      ref={ref}
+      href={href}
+      style={{ ...style, transition: "transform 0.15s ease-out" }}
+      className="group px-8 py-4 rounded-xl bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] font-bold text-base hover:shadow-[0_0_40px_rgba(0,229,160,0.4)] transition-shadow duration-300 inline-flex items-center gap-2"
+    >
+      {label}
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        className="transition-transform duration-300 group-hover:translate-x-1"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </a>
+  );
+}
 export default function Hero() {
   const { lang, t } = useLang();
+  const { theme } = useTheme();
   const h = content.hero;
   const isAr = lang === "ar";
+  const isDark = theme === "dark";
 
   return (
     <section
@@ -129,16 +336,9 @@ export default function Hero() {
     >
       {/* Background */}
       <div className="absolute inset-0 bg-[#050D0A]">
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,229,160,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,1) 1px, transparent 1px)`,
-            backgroundSize: "60px 60px",
-          }}
-        />
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#00E5A0]/8 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#00C2FF]/8 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[#00E5A0]/4 rounded-full blur-3xl" />
+        <ParticleNetwork isDark={isDark} />
+        <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#00E5A0]/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#00C2FF]/5 rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-10 container-main py-14 grid lg:grid-cols-2 gap-16 items-center w-full">
@@ -216,9 +416,9 @@ export default function Hero() {
         </div>
 
         {/* Right Visual */}
-        <div>
+        <TiltCard>
           <DashboardMockup isAr={isAr} />
-        </div>
+        </TiltCard>
       </div>
     </section>
   );

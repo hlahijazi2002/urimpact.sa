@@ -148,8 +148,8 @@ function CSRMockup({ isAr }: { isAr: boolean }) {
   return (
     <div className={isAr ? "text-right" : ""}>
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-[#39D353]/15 border border-[#39D353]/25 flex items-center justify-center">
-          <Icon name="nbs-module" size={22} color="#39D353" />
+        <div className="w-10 h-10 rounded-xl bg-[#00E5A0]/15 border border-[#00E5A0]/25 flex items-center justify-center">
+          <Icon name="nbs-module" size={22} color="#00E5A0" />
         </div>
         <div>
           <p className="text-white text-xs font-bold uppercase tracking-wider">
@@ -159,7 +159,7 @@ function CSRMockup({ isAr }: { isAr: boolean }) {
             <span className="text-[10px] bg-[#00E5A0]/15 text-[#00E5A0] px-2 py-0.5 rounded-full font-medium">
               Verified
             </span>
-            <span className="text-[10px] bg-[#39D353]/15 text-white px-2 py-0.5 rounded-full font-medium">
+            <span className="text-[10px] bg-[#00E5A0]/15 text-white px-2 py-0.5 rounded-full font-medium">
               Active
             </span>
           </div>
@@ -192,7 +192,7 @@ function CSRMockup({ isAr }: { isAr: boolean }) {
           {
             icon: "emission-map" as IconName,
             label: "GPS Tracked",
-            color: "#39D353",
+            color: "#00E5A0",
           },
           {
             icon: "nbs-module" as IconName,

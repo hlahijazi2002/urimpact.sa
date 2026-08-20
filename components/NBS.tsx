@@ -26,7 +26,6 @@ export default function NBS() {
           <ellipse cx="1200" cy="300" rx="250" ry="180" fill="#39D353" />
           <ellipse cx="700" cy="700" rx="400" ry="150" fill="#00C2FF" />
         </svg>
-        <div className="absolute inset-0 backdrop-blur-3xl" />
       </div>
 
       <div className="relative z-10 container-main">
@@ -58,7 +57,7 @@ export default function NBS() {
                   }}
                 />
               ))}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full bg-gradient-to-br from-[#00E5A0] to-[#39D353] flex items-center justify-center shadow-[0_0_60px_rgba(0,229,160,0.4)]">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] flex items-center justify-center shadow-[0_0_60px_rgba(0,229,160,0.4)]">
                 <Icon name="leaf" size={40} className="text-[#050D0A]" />
               </div>
               {(["tree", "water-drop", "sun", "globe"] as const).map(
@@ -115,7 +114,7 @@ export default function NBS() {
               {t(n.body)}
             </motion.p>
 
-            <div className="space-y-3">
+            <div className="space-y-1">
               {n.highlights.map((hl, i) => (
                 <motion.div
                   key={i}
@@ -123,9 +122,9 @@ export default function NBS() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.2 + i * 0.1 }}
-                  className={`flex items-center gap-4 p-4 rounded-xl border border-[#39D353]/20 bg-[#39D353]/5 hover:bg-[#39D353]/10 transition-colors`}
+                  className={`flex items-center gap-4 py-3 px-4 rounded-xl border-l-2 border-[#00E5A0]/40 bg-[#00E5A0]/5 hover:bg-[#00E5A0]/10 transition-colors`}
                 >
-                  <div className="w-2 h-2 rounded-full bg-[#39D353] flex-shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-[#00E5A0] flex-shrink-0" />
                   <span className="text-white font-medium">{t(hl)}</span>
                 </motion.div>
               ))}
