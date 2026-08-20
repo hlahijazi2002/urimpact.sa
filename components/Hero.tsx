@@ -287,7 +287,7 @@ function MagneticButton({ href, label }: { href: string; label: string }) {
       const dist = Math.sqrt(dx * dx + dy * dy);
 
       if (dist < RADIUS) {
-        const pull = (1 - dist / RADIUS) * 0.5;
+        const pull = (1 - dist / RADIUS) * 0.35;
         setStyle({
           transform: `translate(${dx * pull}px, ${dy * pull}px)`,
         });
@@ -304,7 +304,10 @@ function MagneticButton({ href, label }: { href: string; label: string }) {
     <a
       ref={ref}
       href={href}
-      style={{ ...style, transition: "transform 0.15s ease-out" }}
+      style={{
+        ...style,
+        transition: "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
+      }}
       className="group px-8 py-4 rounded-xl bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] font-bold text-base hover:shadow-[0_0_40px_rgba(0,229,160,0.4)] transition-shadow duration-300 inline-flex items-center gap-2"
     >
       {label}
@@ -381,12 +384,7 @@ export default function Hero() {
 
           {/* CTAs */}
           <motion.div {...fadeUp(0.4)} className={`flex gap-4 flex-wrap`}>
-            <a
-              href="/demo"
-              className="px-8 py-4 rounded-xl bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] font-bold text-base hover:shadow-[0_0_40px_rgba(0,229,160,0.4)] transition-all duration-300 hover:scale-[1.02]"
-            >
-              {t(h.cta1)}
-            </a>
+            <MagneticButton href="/demo" label={t(h.cta1)} />
             <a
               href="/#platform"
               className="px-8 py-4 rounded-xl border border-white/20 text-white font-medium text-base hover:bg-white/5 hover:border-white/40 transition-all duration-300"
