@@ -41,6 +41,7 @@ export default function Navbar() {
     { label: n.frameworks, href: "/#frameworks" },
     { label: n.webinars, href: "/#webinars" },
     { label: n.about, href: "/#about" },
+    { label: { en: "Blog", ar: "المدونة" }, href: isAr ? "/ar/blog" : "/blog" },
     { label: n.contact, href: "/demo" },
   ];
 

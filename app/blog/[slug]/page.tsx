@@ -19,8 +19,13 @@ export default function BlogPostPage() {
 
   if (!post) notFound();
 
+  const relatedPosts = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+
   return (
-    <main className="min-h-screen bg-[#050D0A] pt-32 pb-20" dir={isAr ? "rtl" : "ltr"}>
+    <main
+      className="min-h-screen bg-[#050D0A] pt-32 pb-20"
+      dir={isAr ? "rtl" : "ltr"}
+    >
       <div className="container-main max-w-3xl">
         <span className="text-xs text-white/30">{post.date}</span>
         <h1 className="text-4xl font-black text-white mt-3 mb-6 leading-tight">
@@ -40,6 +45,41 @@ export default function BlogPostPage() {
               </p>
             </div>
           ))}
+        </div>
+
+        {/* Related Articles */}
+        <div className="mt-16 pt-10 border-t border-white/10">
+          <h3 className="text-xl font-bold text-white mb-6">
+            {isAr ? "مقالات ذات صلة" : "Related Articles"}
+          </h3>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {relatedPosts.map((rp) => (
+              <a
+                key={rp.slug}
+                href={`/${isAr ? "ar/" : ""}blog/${rp.slug}`}
+                className="p-4 rounded-xl border border-white/10 bg-white/3 hover:border-[#00E5A0]/30 transition-all"
+              >
+                <h4 className="text-sm font-semibold text-white leading-snug">
+                  {isAr ? rp.title.ar : rp.title.en}
+                </h4>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* CTA */}
+        <div className="mt-10 p-8 rounded-2xl bg-gradient-to-r from-[#00E5A0]/10 to-[#00C2FF]/10 border border-[#00E5A0]/20 text-center">
+          <p className="text-white/70 mb-4">
+            {isAr
+              ? "جاهزين تبسّطوا رحلة الاستدامة عندكم؟"
+              : "Ready to simplify your sustainability journey?"}
+          </p>
+          <a
+            href="/demo"
+            className="inline-block px-6 py-3 rounded-lg bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] font-semibold text-sm hover:shadow-[0_0_24px_rgba(0,229,160,0.4)] transition-all"
+          >
+            {isAr ? "اطلب عرض توضيحي" : "Request a Demo"}
+          </a>
         </div>
       </div>
     </main>

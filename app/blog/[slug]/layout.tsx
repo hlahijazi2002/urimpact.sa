@@ -15,14 +15,25 @@ export async function generateMetadata({
   const post = posts.find((p) => p.slug === params.slug);
   if (!post) return {};
 
+  const url = `https://urimpact.sa/blog/${post.slug}`;
+  const urlAr = `https://urimpact.sa/ar/blog/${post.slug}`;
+
   return {
-    title: `${post.title.en} | URIMPACT`,
+    title: post.title.en,
     description: post.description.en,
+    alternates: {
+      canonical: url,
+      languages: {
+        "en-SA": url,
+        "ar-SA": urlAr,
+      },
+    },
     openGraph: {
       title: post.title.en,
       description: post.description.en,
-      url: `https://urimpact.sa/blog/${post.slug}`,
+      url: url,
       type: "article",
+      publishedTime: post.date,
     },
   };
 }
