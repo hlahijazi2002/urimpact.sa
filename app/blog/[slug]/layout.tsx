@@ -19,10 +19,17 @@ export async function generateMetadata({
   const urlAr = `https://urimpact.sa/ar/blog/${post.slug}`;
 
   return {
+<<<<<<< HEAD
     title: post.title.en,
     description: post.description.en,
     alternates: {
       canonical: url,
+=======
+    title: post.title.en, 
+    description: post.description.en,
+    alternates: {
+      canonical: url, 
+>>>>>>> 48be3ef248e8ec8e3efcee2c5bc3b19f8c4c9b82
       languages: {
         "en-SA": url,
         "ar-SA": urlAr,
