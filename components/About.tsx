@@ -85,6 +85,55 @@ export default function About() {
               </motion.div>
             ))}
           </div>
+
+          {/* Founder */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
+            className={`mt-10 flex items-center gap-5 ${isAr ? "flex-row-reverse text-right" : ""}`}
+          >
+            <img
+              src="/bassam-ceo.webp"
+              alt="Bassam Aldelewy"
+              className="w-24 h-24 rounded-full object-cover border-2 border-[#00E5A0]/30 flex-shrink-0"
+            />
+            <div>
+              <p className="text-white/70 text-sm italic leading-relaxed max-w-md">
+                {isAr
+                  ? "أسسنا URIMPACT لأن الشركات السعودية تستحق أدوات استدامة مبنية لواقعها، مو مجرد أدوات مستوردة."
+                  : "We started URIMPACT because Saudi businesses deserve sustainability tools built for their reality — not adapted from somewhere else."}
+              </p>
+              <div
+                className={`flex items-center gap-2 mt-2 ${isAr ? "flex-row-reverse" : ""}`}
+              >
+                <span className="text-white font-semibold text-sm">
+                  {isAr ? "بسام الدليوي" : "Bassam Aldelewy"}
+                </span>
+                <span className="text-white/40 text-xs">
+                  · {isAr ? "المؤسس والرئيس التنفيذي" : "Founder & CEO"}
+                </span>
+                <a
+                  href="https://www.linkedin.com/in/bassam-aldelewy-75b217141/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#00E5A0] hover:text-[#00C2FF] transition-colors"
+                  aria-label="LinkedIn"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
