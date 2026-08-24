@@ -153,7 +153,7 @@ export default function Footer() {
             {f.legal.map((link, i) => (
               <a
                 key={i}
-                href="#"
+                href={link.href}
                 className="text-white/60 text-xs hover:text-[#00E5A0] transition-colors"
               >
                 {t(link)}

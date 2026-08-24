@@ -790,10 +790,10 @@ export const content = {
       btn: { en: "Subscribe", ar: "اشترك" },
     },
     legal: [
-      { en: "Privacy Policy", ar: "سياسة الخصوصية" },
-      { en: "Terms of Service", ar: "شروط الخدمة" },
-      { en: "Cookie Policy", ar: "سياسة الكوكيز" },
-      { en: "Security", ar: "الأمان" },
+      { en: "Privacy Policy", ar: "سياسة الخصوصية", href: "/legal/privacy-policy" },
+      { en: "Terms of Service", ar: "شروط الخدمة", href: "/legal/terms-of-service" },
+      { en: "Cookie Policy", ar: "سياسة الكوكيز", href: "/legal/cookie-policy" },
+      { en: "Security", ar: "الأمان", href: "/legal/security" },
     ],
     social: {
       linkedin: "https://www.linkedin.com/company/urimpact/",
