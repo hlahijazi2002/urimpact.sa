@@ -153,8 +153,8 @@ function DashboardMockup({ isAr }: { isAr: boolean }) {
 
         <div>
           <Image
-            src="/dash-hero.webp"
-            alt="dashboard"
+            src={isAr ? "/dash-hero-ar.png" : "/dash-hero.webp"}
+            alt={isAr ? "لوحة تحكم الاستدامة" : "dashboard"}
             width={550}
             height={600}
             sizes="(max-width: 768px) 100vw, 550px"
