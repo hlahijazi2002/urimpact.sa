@@ -1,6 +1,11 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
 import { Icon } from "@/data/icons";
@@ -12,6 +17,8 @@ export default function Platform() {
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   const activeModule = pl.modules[active];
 
@@ -23,28 +30,74 @@ export default function Platform() {
     return () => clearInterval(interval);
   }, [isPaused, autoPlay, pl.modules.length]);
 
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = 0.5;
+    }
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const videoY = useTransform(scrollYProgress, [0, 1], ["-15%", "15%"]);
+
   return (
     <section
+      ref={sectionRef}
       id="platform"
-      className="relative py-10 md:py-14 lg:py-16 bg-[#050D0A] overflow-hidden"
+      className="relative py-10 md:py-14 lg:py-16 overflow-hidden"
+      style={{ backgroundColor: "#050D0A" }}
       dir={isAr ? "rtl" : "ltr"}
     >
-      {/* Background accent */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <motion.video
+          ref={videoRef}
+          style={{ y: videoY }}
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="/images/platform-bg-poster.jpg"
+          className="absolute inset-0 w-full h-[130%] -top-[15%] object-cover opacity-70"
+        >
+          <source src="/platform-bg.mp4" type="video/mp4" />
+        </motion.video>
+
+        <div
+          className="absolute inset-0"
+          style={{ backgroundColor: "rgba(5,13,10,0.45)" }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, #050D0A, transparent, #050D0A)",
+          }}
+        />
+      </div>
+
+      <div className="absolute inset-0 z-0">
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#00E5A0]/5 rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-10 container-main">
-        {/* Header */}
-        <div className={`mb-16 ${isAr ? "text-right" : ""}`}>
+        <div className={`relative mb-16 ${isAr ? "text-right" : ""}`}>
+          <div
+            className="absolute -inset-8 blur-3xl rounded-3xl -z-10"
+            style={{ backgroundColor: "rgba(5,13,10,0.9)" }}
+          />
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className={`flex items-center gap-3 mb-6 `}
           >
-            <span className="w-8 h-px bg-[#00E5A0]" />
-            <span className="text-[#00E5A0] text-sm font-semibold uppercase tracking-widest">
+            <span className="w-8 h-px" style={{ backgroundColor: "#00E5A0" }} />
+            <span
+              className="text-sm font-semibold uppercase tracking-widest"
+              style={{ color: "#00E5A0" }}
+            >
               {t(pl.sectionLabel)}
             </span>
           </motion.div>
@@ -52,7 +105,8 @@ export default function Platform() {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl lg:text-5xl font-black text-white mb-6 max-w-2xl"
+            className="text-4xl lg:text-5xl font-black mb-6 max-w-2xl"
+            style={{ color: "#ffffff" }}
           >
             {t(pl.headline)}
           </motion.h2>
@@ -61,13 +115,13 @@ export default function Platform() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.15 }}
-            className="text-white/60 text-lg max-w-2xl leading-relaxed"
+            className="text-lg max-w-2xl leading-relaxed"
+            style={{ color: "rgba(255,255,255,0.75)" }}
           >
             {t(pl.intro)}
           </motion.p>
         </div>
 
-        {/* Tab Selector */}
         <div
           className={`flex flex-wrap gap-2 mb-12 `}
           onMouseEnter={() => setIsPaused(true)}
@@ -81,17 +135,19 @@ export default function Platform() {
                 setAutoPlay(false);
               }}
               whileTap={{ scale: 0.97 }}
-              className={`relative overflow-hidden flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-medium transition-all duration-300 ${
-                active === i
-                  ? "border-transparent text-[#050D0A] shadow-lg"
-                  : "border-white/10 text-white/50 hover:text-white hover:border-white/20 bg-transparent"
-              }`}
+              className="relative overflow-hidden flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-medium transition-all duration-300 !bg-transparent"
               style={
                 active === i
                   ? {
                       background: `linear-gradient(135deg, ${mod.color}ee, ${mod.color}99)`,
+                      borderColor: "transparent",
+                      color: "#050D0A",
                     }
-                  : {}
+                  : {
+                      borderColor: "rgba(255,255,255,0.15)",
+                      color: "rgba(255,255,255,0.65)",
+                      backgroundColor: "rgba(255,255,255,0.03)",
+                    }
               }
             >
               <span className="text-xl">
@@ -104,15 +160,17 @@ export default function Platform() {
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: 5, ease: "linear" }}
-                  style={{ transformOrigin: isAr ? "right" : "left" }}
-                  className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#050D0A]/30"
+                  style={{
+                    transformOrigin: isAr ? "right" : "left",
+                    backgroundColor: "rgba(5,13,10,0.3)",
+                  }}
+                  className="absolute bottom-0 left-0 right-0 h-[3px]"
                 />
               )}
             </motion.button>
           ))}
         </div>
 
-        {/* Module Detail */}
         <AnimatePresence mode="wait">
           <motion.div
             key={active}
@@ -122,7 +180,6 @@ export default function Platform() {
             transition={{ duration: 0.4 }}
             className="grid lg:grid-cols-2 gap-10 items-center"
           >
-            {/* Left: Detail */}
             <div className={`space-y-8`}>
               <div>
                 <div
@@ -138,11 +195,17 @@ export default function Platform() {
                   >
                     <Icon name={activeModule.icon} size={24} />
                   </span>
-                  <h3 className="text-3xl font-black text-white">
+                  <h3
+                    className="text-3xl font-black"
+                    style={{ color: "#ffffff" }}
+                  >
                     {t(activeModule.title)}
                   </h3>
                 </div>
-                <p className="text-white/60 text-base leading-relaxed">
+                <p
+                  className="text-base leading-relaxed"
+                  style={{ color: "rgba(255,255,255,0.6)" }}
+                >
                   {t(activeModule.desc)}
                 </p>
               </div>
@@ -154,7 +217,11 @@ export default function Platform() {
                     initial={{ opacity: 0, x: isAr ? 10 : -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.08 }}
-                    className={`flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5 `}
+                    className="flex items-center gap-3 p-3 rounded-xl"
+                    style={{
+                      backgroundColor: "rgba(255,255,255,0.05)",
+                      border: "1px solid rgba(255,255,255,0.05)",
+                    }}
                   >
                     <span
                       className="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center"
@@ -165,13 +232,17 @@ export default function Platform() {
                         style={{ background: activeModule.color }}
                       />
                     </span>
-                    <span className="text-white/70 text-sm">{t(feat)}</span>
+                    <span
+                      className="text-sm"
+                      style={{ color: "rgba(255,255,255,0.7)" }}
+                    >
+                      {t(feat)}
+                    </span>
                   </motion.div>
                 ))}
               </div>
             </div>
 
-            {/* Right: Visual card */}
             <div className="relative">
               <div
                 className="absolute -inset-4 rounded-3xl blur-2xl opacity-20"
@@ -179,7 +250,13 @@ export default function Platform() {
                   background: `radial-gradient(circle, ${activeModule.color}, transparent)`,
                 }}
               />
-              <div className="relative bg-[#0A1A14]/80 border border-white/10 rounded-2xl p-8 overflow-hidden">
+              <div
+                className="relative rounded-2xl p-8 overflow-hidden"
+                style={{
+                  backgroundColor: "rgba(10,26,20,0.8)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                }}
+              >
                 <div
                   className="absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl opacity-20"
                   style={{ background: activeModule.color }}
@@ -190,14 +267,13 @@ export default function Platform() {
                       <Icon name={activeModule.icon} size={24} />
                     </div>
                     <h4
-                      className={`text-2xl font-bold text-white `}
+                      className="text-2xl font-bold"
                       style={{ color: activeModule.color }}
                     >
                       {t(activeModule.title)}
                     </h4>
                   </div>
 
-                  {/* Feature chips grid */}
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {activeModule.features.map((feat, i) => (
                       <motion.div
@@ -205,7 +281,11 @@ export default function Platform() {
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.4, delay: 0.15 + i * 0.08 }}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 bg-white/5"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg"
+                        style={{
+                          backgroundColor: "rgba(255,255,255,0.05)",
+                          border: "1px solid rgba(255,255,255,0.1)",
+                        }}
                       >
                         <svg
                           width="12"
@@ -222,7 +302,10 @@ export default function Platform() {
                             strokeLinejoin="round"
                           />
                         </svg>
-                        <span className="text-white/60 text-xs leading-tight">
+                        <span
+                          className="text-xs leading-tight"
+                          style={{ color: "rgba(255,255,255,0.6)" }}
+                        >
                           {t(feat)}
                         </span>
                       </motion.div>
