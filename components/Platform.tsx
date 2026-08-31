@@ -19,6 +19,7 @@ export default function Platform() {
   const [autoPlay, setAutoPlay] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
+  const [hoveredTab, setHoveredTab] = useState<number | null>(null);
 
   const activeModule = pl.modules[active];
 
@@ -58,7 +59,7 @@ export default function Platform() {
           muted
           loop
           playsInline
-          poster="/images/platform-bg-poster.jpg"
+          poster="/platform-bg-poster.webp"
           className="absolute inset-0 w-full h-[130%] -top-[15%] object-cover opacity-70"
         >
           <source src="/platform-bg.mp4" type="video/mp4" />
@@ -134,6 +135,8 @@ export default function Platform() {
                 setActive(i);
                 setAutoPlay(false);
               }}
+              onMouseEnter={() => setHoveredTab(i)}
+              onMouseLeave={() => setHoveredTab(null)}
               whileTap={{ scale: 0.97 }}
               className="relative overflow-hidden flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-medium transition-all duration-300 !bg-transparent"
               style={
@@ -144,9 +147,18 @@ export default function Platform() {
                       color: "#050D0A",
                     }
                   : {
-                      borderColor: "rgba(255,255,255,0.15)",
-                      color: "rgba(255,255,255,0.65)",
-                      backgroundColor: "rgba(255,255,255,0.03)",
+                      borderColor:
+                        hoveredTab === i
+                          ? "rgba(255,255,255,0.3)"
+                          : "rgba(255,255,255,0.15)",
+                      color:
+                        hoveredTab === i
+                          ? "rgba(255,255,255,0.95)"
+                          : "rgba(255,255,255,0.65)",
+                      backgroundColor:
+                        hoveredTab === i
+                          ? "rgba(255,255,255,0.08)"
+                          : "rgba(255,255,255,0.03)",
                     }
               }
             >
