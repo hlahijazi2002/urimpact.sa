@@ -7,7 +7,7 @@ import { ThemeProvider } from "../context/ThemeContext";
 import Navbar from "@/components/Navbar";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { headers } from "next/headers";
-import Script from "next/script"; // <-- تم إضافة استيراد Script
+import Script from "next/script";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -122,17 +122,6 @@ export default function RootLayout({
   return (
     <html suppressHydrationWarning lang={locale} dir={dir}>
       <head>
-        {/* Microsoft Clarity Script */}
-        <Script id="microsoft-clarity" strategy="afterInteractive">
-          {`
-            (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, "clarity", "script", "yam1kfmggt");
-          `}
-        </Script>
-
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -196,6 +185,22 @@ export default function RootLayout({
             <Chat />
           </LangProvider>
         </ThemeProvider>
+
+        {/* Microsoft Clarity Script */}
+        <Script
+          id="microsoft-clarity"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(c,l,a,r,i,t,y){
+                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              })(window, document, "clarity", "script", "yam1kfmggt");
+            `,
+          }}
+        />
+
         <GoogleAnalytics gaId="G-VD5MLB1VG9" />
       </body>
     </html>
