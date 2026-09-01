@@ -119,12 +119,14 @@ export default function NBS() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className={`relative`}
+            className="relative order-2 lg:order-none"
           >
             <InteractiveMap isAr={isAr} t={t} />
           </motion.div>
 
-          <div className={isAr ? "text-right order-1" : ""}>
+          <div
+            className={`order-1 lg:order-none ${isAr ? "text-right lg:order-1" : ""}`}
+          >
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
