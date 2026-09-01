@@ -1,8 +1,92 @@
 "use client";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
 import { Icon } from "../data/icons";
+
+const ZONES = [
+  {
+    icon: "tree" as const,
+    title: { en: "Urban Landscaping", ar: "التشجير والتنسيق الحضري" },
+    desc: {
+      en: "Greening urban spaces to reduce heat and improve air quality.",
+      ar: "تخضير المساحات الحضرية لتقليل الحرارة وتحسين جودة الهواء.",
+    },
+  },
+  {
+    icon: "globe" as const,
+    title: { en: "Biodiversity Restoration", ar: "استعادة التنوع البيولوجي" },
+    desc: {
+      en: "Restoring native habitats to support local ecosystems.",
+      ar: "استعادة الموائل الأصلية لدعم الأنظمة البيئية المحلية.",
+    },
+  },
+  {
+    icon: "water-drop" as const,
+    title: { en: "Carbon Sink Enhancement", ar: "تعزيز مصارف الكربون" },
+    desc: {
+      en: "Strengthening natural carbon capture through targeted land initiatives.",
+      ar: "تعزيز الامتصاص الطبيعي للكربون عبر مبادرات أرضية مستهدفة.",
+    },
+  },
+];
+
+function InteractiveMap({
+  isAr,
+  t,
+}: {
+  isAr: boolean;
+  t: (obj: { en: string; ar: string }) => string;
+}) {
+  const [active, setActive] = useState(0);
+  const zone = ZONES[active];
+
+  return (
+    <div className="max-w-md mx-auto">
+      <div className="grid grid-cols-3 gap-3 mb-6">
+        {ZONES.map((z, i) => (
+          <button
+            key={i}
+            onClick={() => setActive(i)}
+            className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-[1px] transition-all duration-300 ${
+              active === i
+                ? "border-[#00E5A0]/60 bg-[#00E5A0]/10"
+                : "border-white/10 bg-white/[0.02] hover:border-white/20"
+            }`}
+          >
+            <Icon
+              name={z.icon}
+              size={26}
+              className={active === i ? "text-[#00E5A0]" : "text-white/50"}
+            />
+            <span
+              className={`text-xs text-center leading-tight ${
+                active === i ? "text-white" : "text-white/50"
+              }`}
+            >
+              {t(z.title)}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <motion.div
+        key={active}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="p-6 rounded-2xl border-[1px] border-[#00E5A0]/30 bg-[#00E5A0]/5"
+      >
+        <div className="flex items-center gap-2 mb-3">
+          <Icon name={zone.icon} size={22} className="text-[#00E5A0]" />
+          <h3 className="text-white font-semibold">{t(zone.title)}</h3>
+        </div>
+        <p className="text-white/60 text-sm leading-relaxed">{t(zone.desc)}</p>
+      </motion.div>
+    </div>
+  );
+}
 
 export default function NBS() {
   const { lang, t } = useLang();
@@ -37,51 +121,7 @@ export default function NBS() {
             transition={{ duration: 0.8 }}
             className={`relative`}
           >
-            <div className="relative w-full aspect-square max-w-md mx-auto">
-              {[1, 0.75, 0.5, 0.25].map((scale, i) => (
-                <motion.div
-                  key={i}
-                  animate={{ rotate: i % 2 === 0 ? 360 : -360 }}
-                  transition={{
-                    duration: 20 + i * 8,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                  className="absolute inset-0 m-auto rounded-full border border-[#00E5A0]/20"
-                  style={{
-                    width: `${scale * 100}%`,
-                    height: `${scale * 100}%`,
-                    top: "50%",
-                    left: "50%",
-                    transform: "translate(-50%, -50%)",
-                  }}
-                />
-              ))}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] flex items-center justify-center shadow-[0_0_60px_rgba(0,229,160,0.4)]">
-                <Icon name="leaf" size={40} className="text-[#050D0A]" />
-              </div>
-              {(["tree", "water-drop", "sun", "globe"] as const).map(
-                (icon, i) => {
-                  const angle = (i / 4) * 2 * Math.PI;
-                  const r = 42;
-                  const x = 50 + r * Math.cos(angle);
-                  const y = 50 + r * Math.sin(angle);
-                  return (
-                    <div
-                      key={i}
-                      className="absolute w-12 h-12 rounded-full bg-[#0A1A14] border border-[#00E5A0]/30 flex items-center justify-center shadow-lg"
-                      style={{
-                        left: `${x}%`,
-                        top: `${y}%`,
-                        transform: "translate(-50%, -50%)",
-                      }}
-                    >
-                      <Icon name={icon} size={20} className="text-[#00E5A0]" />
-                    </div>
-                  );
-                },
-              )}
-            </div>
+            <InteractiveMap isAr={isAr} t={t} />
           </motion.div>
 
           <div className={isAr ? "text-right order-1" : ""}>
@@ -109,26 +149,10 @@ export default function NBS() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.15 }}
-              className="text-white/60 text-lg leading-relaxed mb-10"
+              className="text-white/60 text-lg leading-relaxed"
             >
               {t(n.body)}
             </motion.p>
-
-            <div className="space-y-1">
-              {n.highlights.map((hl, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: isAr ? 20 : -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2 + i * 0.1 }}
-                  className={`flex items-center gap-4 py-3 px-4 rounded-xl border-l-2 border-[#00E5A0]/40 bg-[#00E5A0]/5 hover:bg-[#00E5A0]/10 transition-colors`}
-                >
-                  <div className="w-2 h-2 rounded-full bg-[#00E5A0] flex-shrink-0" />
-                  <span className="text-white font-medium">{t(hl)}</span>
-                </motion.div>
-              ))}
-            </div>
           </div>
         </div>
       </div>
