@@ -40,8 +40,54 @@ export async function generateMetadata({
 
 export default function BlogPostLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: { slug: string };
 }) {
-  return <>{children}</>;
+  const post = posts.find((p) => p.slug === params.slug);
+
+  if (!post) return <>{children}</>;
+
+  const url = `https://urimpact.sa/blog/${post.slug}`;
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: post.title.en,
+    description: post.description.en,
+    datePublished: post.date,
+    dateModified: post.date,
+    inLanguage: "en-SA",
+    url: url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    author: {
+      "@type": "Organization",
+      "@id": "https://urimpact.sa/#organization",
+      name: "URIMPACT",
+    },
+    publisher: {
+      "@type": "Organization",
+      "@id": "https://urimpact.sa/#organization",
+      name: "URIMPACT",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://urimpact.sa/logo.png",
+      },
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      {children}
+    </>
+  );
 }

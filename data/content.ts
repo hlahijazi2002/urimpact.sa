@@ -736,7 +736,7 @@ export const content = {
         {
           en: "GHG Accounting",
           ar: "محاسبة الغازات الدفيئة",
-          href: "/#platform",
+          href: "/platform/ghg",
         },
         { en: "Decarbonization", ar: "إزالة الكربون", href: "/#platform" },
         {
@@ -790,9 +790,21 @@ export const content = {
       btn: { en: "Subscribe", ar: "اشترك" },
     },
     legal: [
-      { en: "Privacy Policy", ar: "سياسة الخصوصية", href: "/legal/privacy-policy" },
-      { en: "Terms of Service", ar: "شروط الخدمة", href: "/legal/terms-of-service" },
-      { en: "Cookie Policy", ar: "سياسة الكوكيز", href: "/legal/cookie-policy" },
+      {
+        en: "Privacy Policy",
+        ar: "سياسة الخصوصية",
+        href: "/legal/privacy-policy",
+      },
+      {
+        en: "Terms of Service",
+        ar: "شروط الخدمة",
+        href: "/legal/terms-of-service",
+      },
+      {
+        en: "Cookie Policy",
+        ar: "سياسة الكوكيز",
+        href: "/legal/cookie-policy",
+      },
       { en: "Security", ar: "الأمان", href: "/legal/security" },
     ],
     social: {
