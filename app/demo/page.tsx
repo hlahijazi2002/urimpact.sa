@@ -5,6 +5,7 @@ import { useLang } from "@/context/LangContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import emailjs from "@emailjs/browser";
+import { sendGAEvent } from "@next/third-parties/google";
 
 const demoContent = {
   badge: { en: "Book a Demo", ar: "احجز عرضاً تجريبياً" },
@@ -135,6 +136,10 @@ export default function BookDemoPage() {
       );
 
       if (res.status !== 200) throw new Error();
+
+      sendGAEvent("event", "demo_request_submitted", {
+        form: "demo",
+      });
 
       setSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
