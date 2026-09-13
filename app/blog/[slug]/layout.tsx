@@ -4,8 +4,9 @@ import { post as post3 } from "../../../content/blog/net-zero-planning-saudi-ara
 import { post as post4 } from "../../../content/blog/ifrs-s1-s2-saudi-arabia";
 import { post as post5 } from "../../../content/blog/esg-software-middle-east";
 import { post as post6 } from "../../../content/blog/carbon-footprint-measurement-saudi-arabia";
+import { post as post7 } from "../../../content/blog/ai-tools-esg-reporting-middle-east";
 
-const posts = [post1, post2, post3, post4, post5, post6];
+const posts = [post1, post2, post3, post4, post5, post6, post7];
 
 export async function generateMetadata({
   params,

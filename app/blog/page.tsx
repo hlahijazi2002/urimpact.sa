@@ -6,16 +6,20 @@ import { post as post3 } from "../../content/blog/net-zero-planning-saudi-arabia
 import { post as post4 } from "../../content/blog/ifrs-s1-s2-saudi-arabia";
 import { post as post5 } from "../../content/blog/esg-software-middle-east";
 import { post as post6 } from "../../content/blog/carbon-footprint-measurement-saudi-arabia";
+import { post as post7 } from "../../content/blog/ai-tools-esg-reporting-middle-east";
 import { useLang } from "../../context/LangContext";
 
-const posts = [post1, post2, post3, post4, post5, post6];
+const posts = [post1, post2, post3, post4, post5, post6, post7];
 
 export default function BlogPage() {
   const { lang } = useLang();
   const isAr = lang === "ar";
 
   return (
-    <main className="min-h-screen bg-[#050D0A] pt-32 pb-20" dir={isAr ? "rtl" : "ltr"}>
+    <main
+      className="min-h-screen bg-[#050D0A] pt-32 pb-20"
+      dir={isAr ? "rtl" : "ltr"}
+    >
       <div className="container-main">
         <h1 className="text-4xl font-black text-white mb-4">
           {isAr ? "رؤى الاستدامة" : "Sustainability Insights"}

@@ -34,6 +34,11 @@ const paths = [
     changeFrequency: "monthly" as const,
     priority: 0.8,
   },
+  {
+    path: "/blog/ai-tools-esg-reporting-middle-east",
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
