@@ -1,4 +1,20 @@
+import type { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
+
+export const metadata: Metadata = {
+  title: "Cookie Policy",
+  alternates: {
+    canonical: "https://urimpact.sa/legal/cookie-policy",
+    languages: {
+      "en-SA": "https://urimpact.sa/legal/cookie-policy",
+      "ar-SA": "https://urimpact.sa/ar/legal/cookie-policy",
+    },
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default function CookiePolicyPage() {
   return (

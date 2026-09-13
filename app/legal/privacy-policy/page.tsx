@@ -1,4 +1,20 @@
+import type { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  alternates: {
+    canonical: "https://urimpact.sa/legal/privacy-policy",
+    languages: {
+      "en-SA": "https://urimpact.sa/legal/privacy-policy",
+      "ar-SA": "https://urimpact.sa/ar/legal/privacy-policy",
+    },
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default function PrivacyPolicyPage() {
   return (

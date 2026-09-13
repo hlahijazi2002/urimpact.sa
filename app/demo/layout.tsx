@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? "احجز عرضاً تجريبياً مخصصاً لمنصة URIMPACT لإدارة الاستدامة"
       : "Book a personalized demo of the URIMPACT sustainability platform",
     alternates: {
-      canonical: isAr ? urlAr : url, // كل نسخة لغة تشاور لنفسها
+      canonical: isAr ? urlAr : url, 
       languages: {
         "en-SA": url,
         "ar-SA": urlAr,

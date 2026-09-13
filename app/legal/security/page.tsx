@@ -1,4 +1,20 @@
+import type { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
+
+export const metadata: Metadata = {
+  title: "Security",
+  alternates: {
+    canonical: "https://urimpact.sa/legal/security",
+    languages: {
+      "en-SA": "https://urimpact.sa/legal/security",
+      "ar-SA": "https://urimpact.sa/ar/legal/security",
+    },
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default function SecurityPage() {
   return (
