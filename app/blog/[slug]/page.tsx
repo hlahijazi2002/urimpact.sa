@@ -10,7 +10,22 @@ import { post as post5 } from "../../../content/blog/esg-software-middle-east";
 import { post as post6 } from "../../../content/blog/carbon-footprint-measurement-saudi-arabia";
 import { post as post7 } from "../../../content/blog/ai-tools-esg-reporting-middle-east";
 
-const posts = [post1, post2, post3, post4, post5, post6, post7];
+type BlogPost = {
+  slug: string;
+  title: { en: string; ar: string };
+  date: string;
+  description: { en: string; ar: string };
+  sections: {
+    heading: { en: string; ar: string };
+    body: { en: string; ar: string };
+  }[];
+  faq?: {
+    question: { en: string; ar: string };
+    answer: { en: string; ar: string };
+  }[];
+};
+
+const posts: BlogPost[] = [post1, post2, post3, post4, post5, post6, post7];
 
 export default function BlogPostPage() {
   const { lang } = useLang();
@@ -47,6 +62,30 @@ export default function BlogPostPage() {
             </div>
           ))}
         </div>
+
+        {/* FAQ */}
+        {post.faq && (
+          <div className="mt-16 pt-10 border-t border-white/10">
+            <h3 className="text-xl font-bold text-white mb-6">
+              {isAr ? "الأسئلة الشائعة" : "Frequently Asked Questions"}
+            </h3>
+            <div className="space-y-4">
+              {post.faq.map((item, i) => (
+                <div
+                  key={i}
+                  className="p-5 rounded-xl border border-white/10 bg-white/3"
+                >
+                  <h4 className="text-white font-semibold text-sm mb-2">
+                    {isAr ? item.question.ar : item.question.en}
+                  </h4>
+                  <p className="text-white/60 text-sm leading-relaxed">
+                    {isAr ? item.answer.ar : item.answer.en}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Related Articles */}
         <div className="mt-16 pt-10 border-t border-white/10">

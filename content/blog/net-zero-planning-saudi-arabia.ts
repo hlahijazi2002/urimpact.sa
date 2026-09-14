@@ -1,5 +1,47 @@
 export const post = {
   slug: "net-zero-planning-saudi-arabia",
+  faq: [
+    {
+      question: {
+        en: "What does Net Zero mean for a company, not just a country?",
+        ar: "شو يعني الحياد الصفري لشركة، مش بس لدولة؟",
+      },
+      answer: {
+        en: "For a company, Net Zero means the greenhouse gases it emits (directly and across its supply chain) are balanced by an equal amount removed from the atmosphere, achieved primarily through deep emissions cuts, with residual emissions offset by verified carbon removals.",
+        ar: "بالنسبة لشركة، الحياد الصفري يعني إن الغازات الدفيئة اللي تصدرها (مباشرة وعبر سلسلة التوريد) تتوازن مع كمية مماثلة تُزال من الغلاف الجوي، ويتحقق هذا أساساً بتخفيضات عميقة بالانبعاثات، والانبعاثات المتبقية تتعوض بإزالة كربون موثقة.",
+      },
+    },
+    {
+      question: {
+        en: "How do regulators ensure large projects comply with national Net Zero policies?",
+        ar: "كيف تضمن الهيئات التنظيمية التزام المشاريع الكبرى بالسياسات الوطنية للحياد الصفري؟",
+      },
+      answer: {
+        en: "In Saudi Arabia, compliance is enforced through mandatory ESG and emissions disclosure tied to Tadawul listing requirements, IFRS S1/S2 reporting standards, and sector-specific regulations. Large projects are typically required to submit verified GHG inventories and decarbonization plans that align with the Kingdom's 2060 Net Zero target and interim 2030 milestones.",
+        ar: "بالسعودية، يُفرض الالتزام عبر إفصاح إلزامي عن ESG والانبعاثات مرتبط بمتطلبات إدراج تداول، ومعايير تقارير IFRS S1/S2، وأنظمة خاصة بكل قطاع. عادة يُطلب من المشاريع الكبرى تقديم جرد انبعاثات موثّق وخطط إزالة كربون متوافقة مع هدف المملكة للحياد الصفري بحلول 2060 والمعالم المرحلية لعام 2030.",
+      },
+    },
+    {
+      question: {
+        en: "What is Saudi Arabia's timeline for reaching Net Zero?",
+        ar: "شو الجدول الزمني للسعودية للوصول للحياد الصفري؟",
+      },
+      answer: {
+        en: "Saudi Arabia has committed to Net Zero by 2060, with an interim target of cutting emissions by 278 million tonnes annually by 2030 under the Saudi Green Initiative.",
+        ar: "التزمت السعودية بالحياد الصفري بحلول 2060، مع هدف مرحلي بتخفيض الانبعاثات بمقدار 278 مليون طن سنوياً بحلول 2030 ضمن مبادرة السعودية الخضراء.",
+      },
+    },
+    {
+      question: {
+        en: "Can carbon offsets alone achieve Net Zero?",
+        ar: "هل تعويضات الكربون وحدها كافية لتحقيق الحياد الصفري؟",
+      },
+      answer: {
+        en: "No. Credible Net Zero strategies prioritize direct emissions reduction first, and use high-quality carbon removals only for genuinely unavoidable residual emissions — typically no more than 5-10% of a company's baseline footprint under science-based frameworks like SBTi.",
+        ar: "لأ. استراتيجيات الحياد الصفري الموثوقة تعطي أولوية للتخفيض المباشر للانبعاثات أولاً، وتستخدم إزالة الكربون عالية الجودة بس للانبعاثات المتبقية اللي فعلاً يتعذر تجنبها — عادة مش أكتر من 5-10% من البصمة الأساسية للشركة حسب أطر علمية زي SBTi.",
+      },
+    },
+  ],
   title: {
     en: "Net Zero Planning in Saudi Arabia: How Enterprises Can Get Started",
     ar: "تخطيط الحياد الصفري في المملكة العربية السعودية: كيف تبدأ المؤسسات",
