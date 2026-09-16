@@ -23,6 +23,7 @@ type BlogPost = {
     question: { en: string; ar: string };
     answer: { en: string; ar: string };
   }[];
+  quickAnswer?: { en: string; ar: string };
 };
 
 const posts: BlogPost[] = [post1, post2, post3, post4, post5, post6, post7];
@@ -50,6 +51,15 @@ export default function BlogPostPage() {
         <p className="text-white/60 text-lg leading-relaxed border-b border-white/10 pb-8 mb-10">
           {isAr ? post.description.ar : post.description.en}
         </p>
+
+        {/* Quick Answer — GEO */}
+        {post.quickAnswer && (
+          <div className="mb-10 p-5 rounded-xl border border-[#00E5A0]/20 bg-[#00E5A0]/5">
+            <p className="text-white/80 text-sm leading-relaxed">
+              {isAr ? post.quickAnswer.ar : post.quickAnswer.en}
+            </p>
+          </div>
+        )}
         <div className="space-y-10">
           {post.sections.map((section, i) => (
             <div key={i}>

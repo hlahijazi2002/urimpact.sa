@@ -1,5 +1,51 @@
 export const post = {
   slug: "esg-reporting-saudi-arabia",
+  quickAnswer: {
+    en: "ESG reporting in Saudi Arabia is guided by CMA and Tadawul disclosure requirements, aligned with GRI, IFRS S1/S2, and the GHG Protocol. Listed companies and large enterprises must report Scope 1-3 emissions, social metrics, and governance practices to remain compliant and attract investment.",
+    ar: "تقارير ESG بالسعودية توجّهها متطلبات إفصاح هيئة السوق المالية وتداول، متوافقة مع GRI وIFRS S1/S2 وبروتوكول GHG. الشركات المدرجة والمؤسسات الكبرى لازم تفصح عن انبعاثات النطاق 1-3 والمقاييس الاجتماعية وممارسات الحوكمة عشان تضل ملتزمة وتجذب الاستثمار.",
+  },
+  faq: [
+    {
+      question: {
+        en: "Is ESG reporting mandatory in Saudi Arabia?",
+        ar: "هل تقارير ESG إلزامية بالسعودية؟",
+      },
+      answer: {
+        en: "Yes, for listed companies. The Capital Market Authority (CMA) and Saudi Exchange (Tadawul) have introduced mandatory ESG disclosure guidelines. While not yet mandatory for all private companies, it is increasingly expected by investors and business partners.",
+        ar: "أيوا، للشركات المدرجة. هيئة السوق المالية وتداول أصدروا إرشادات إلزامية للإفصاح عن ESG. رغم إنها لسا مش إلزامية لكل الشركات الخاصة، بس المستثمرين والشركاء يتوقعوها بشكل متزايد.",
+      },
+    },
+    {
+      question: {
+        en: "What is the difference between GRI and IFRS S1/S2?",
+        ar: "شو الفرق بين GRI وIFRS S1/S2؟",
+      },
+      answer: {
+        en: "GRI focuses on broad stakeholder-oriented sustainability disclosure across environmental, social, and governance topics. IFRS S1/S2 are newer standards focused specifically on sustainability-related financial disclosures for investors, and are increasingly required alongside or instead of GRI.",
+        ar: "GRI يركز على إفصاح استدامة شامل موجّه لأصحاب المصلحة عبر مواضيع بيئية واجتماعية وحوكمية. IFRS S1/S2 معايير أحدث تركز تحديداً على الإفصاحات المالية المرتبطة بالاستدامة للمستثمرين، ومطلوبة بشكل متزايد جنب GRI أو بدلاً منها.",
+      },
+    },
+    {
+      question: {
+        en: "Why is Scope 3 emissions reporting so difficult?",
+        ar: "ليش تقرير انبعاثات النطاق 3 صعب هيك؟",
+      },
+      answer: {
+        en: "Scope 3 emissions are generated indirectly through a company's supply chain and value chain — outside its direct operational control. Without automated data collection from suppliers, quantifying them accurately requires manually chasing data across dozens or hundreds of external parties.",
+        ar: "انبعاثات النطاق 3 تصدر بشكل غير مباشر عبر سلسلة توريد الشركة وسلسلة القيمة — خارج سيطرتها التشغيلية المباشرة. بدون جمع بيانات آلي من الموردين، قياسها بدقة يحتاج ملاحقة بيانات يدوياً من عشرات أو مئات الأطراف الخارجية.",
+      },
+    },
+    {
+      question: {
+        en: "How long does it take to publish a first ESG report?",
+        ar: "قديش ياخذ نشر أول تقرير ESG؟",
+      },
+      answer: {
+        en: "With manual processes, a first ESG report typically takes 3-6 months, largely due to fragmented data collection. Automated platforms that centralize data collection and calculation can reduce this significantly, often to a few weeks.",
+        ar: "بالعمليات اليدوية، أول تقرير ESG ياخذ عادة 3-6 أشهر، أغلبها بسبب تشتت جمع البيانات. المنصات الآلية اللي تمركز جمع البيانات والحساب تقدر تقلل هذا بشكل كبير، غالباً لأسابيع قليلة.",
+      },
+    },
+  ],
   title: {
     en: "ESG Reporting in Saudi Arabia: What Enterprises Need to Know in 2026",
     ar: "تقارير ESG في المملكة العربية السعودية: ما تحتاج المؤسسات معرفته في 2026",

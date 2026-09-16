@@ -1,5 +1,51 @@
 export const post = {
   slug: "ghg-emissions-tracking-saudi-arabia",
+  quickAnswer: {
+    en: "GHG emissions tracking measures an organization's Scope 1 (direct), Scope 2 (purchased energy), and Scope 3 (value chain) emissions using GHG Protocol methodology. For most Saudi enterprises, Scope 3 makes up the largest share and requires supplier engagement and automated data collection to track accurately.",
+    ar: "تتبع انبعاثات الغازات الدفيئة يقيس انبعاثات النطاق 1 (مباشرة)، النطاق 2 (طاقة مشتراة)، والنطاق 3 (سلسلة القيمة) باستخدام منهجية بروتوكول GHG. لمعظم المؤسسات السعودية، النطاق 3 يمثل الحصة الأكبر ويحتاج تفاعل مع الموردين وجمع بيانات آلي للتتبع الدقيق.",
+  },
+  faq: [
+    {
+      question: {
+        en: "What's the difference between Scope 1, 2, and 3 emissions?",
+        ar: "شو الفرق بين انبعاثات النطاق 1 و2 و3؟",
+      },
+      answer: {
+        en: "Scope 1 is direct emissions from sources you own (company vehicles, on-site fuel combustion). Scope 2 is indirect emissions from purchased electricity or heat. Scope 3 covers all other indirect emissions across your value chain — supplier activities, product use, and disposal.",
+        ar: "النطاق 1 هو انبعاثات مباشرة من مصادر تمتلكها (مركبات الشركة، احتراق وقود موقعي). النطاق 2 انبعاثات غير مباشرة من كهرباء أو حرارة مشتراة. النطاق 3 يغطي كل الانبعاثات غير المباشرة الثانية عبر سلسلة القيمة — أنشطة الموردين، استخدام المنتج، والتخلص منه.",
+      },
+    },
+    {
+      question: {
+        en: "Why is Scope 3 the hardest to track?",
+        ar: "ليش النطاق 3 الأصعب بالتتبع؟",
+      },
+      answer: {
+        en: "Scope 3 requires collecting emissions data from hundreds of external suppliers and partners, many of whom lack their own tracking systems. It also typically represents the largest share of a company's total footprint, making accuracy especially important.",
+        ar: "النطاق 3 يحتاج جمع بيانات انبعاثات من مئات الموردين والشركاء الخارجيين، كثير منهم ما عندهم أنظمة تتبع خاصة فيهم. وكمان يمثل عادة الحصة الأكبر من البصمة الإجمالية للشركة، فالدقة فيه مهمة جداً.",
+      },
+    },
+    {
+      question: {
+        en: "What emission factors should Saudi companies use?",
+        ar: "شو معاملات الانبعاث اللي الشركات السعودية لازم تستخدمها؟",
+      },
+      answer: {
+        en: "Companies should use emission factors from recognized sources such as the IPCC or national energy authorities, adjusted for the Saudi Arabian energy grid and local industrial processes to ensure accuracy.",
+        ar: "الشركات لازم تستخدم معاملات انبعاث من مصادر معترف بها زي الهيئة الحكومية الدولية المعنية بتغير المناخ أو سلطات الطاقة الوطنية، معدّلة حسب شبكة الطاقة السعودية والعمليات الصناعية المحلية لضمان الدقة.",
+      },
+    },
+    {
+      question: {
+        en: "How can companies automate GHG data collection?",
+        ar: "كيف تقدر الشركات تؤتمت جمع بيانات الغازات الدفيئة؟",
+      },
+      answer: {
+        en: "Automated platforms connect directly to utility providers, ERP systems, logistics platforms, and supplier portals, consolidating scattered activity data into a single verified emissions inventory — eliminating manual spreadsheet reconciliation.",
+        ar: "المنصات الآلية تتصل مباشرة بمزودي المرافق وأنظمة تخطيط موارد المؤسسات ومنصات اللوجستيات وبوابات الموردين، وتوحّد بيانات النشاط المبعثرة بمخزون انبعاثات واحد موثق — وتلغي التوفيق اليدوي بالإكسل.",
+      },
+    },
+  ],
   title: {
     en: "GHG Emissions Tracking: A Complete Guide for Saudi Enterprises in 2026",
     ar: "تتبع انبعاثات الغازات الدفيئة: دليل شامل للمؤسسات السعودية في 2026",

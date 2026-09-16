@@ -1,5 +1,51 @@
 export const post = {
   slug: "carbon-footprint-measurement-saudi-arabia",
+  quickAnswer: {
+    en: "Carbon footprint measurement uses the GHG Protocol methodology to quantify Scope 1, 2, and 3 emissions across an organization's operations and value chain. It's the essential first step before setting credible carbon reduction targets or pursuing Net Zero.",
+    ar: "قياس البصمة الكربونية يستخدم منهجية بروتوكول GHG لقياس انبعاثات النطاق 1 و2 و3 عبر عمليات المؤسسة وسلسلة قيمتها. هي الخطوة الأولى الأساسية قبل تحديد أهداف تخفيض كربون موثوقة أو السعي للحياد الصفري.",
+  },
+  faq: [
+    {
+      question: {
+        en: "What methodology should Saudi companies use to measure carbon footprint?",
+        ar: "شو المنهجية اللي لازم الشركات السعودية تستخدمها لقياس البصمة الكربونية؟",
+      },
+      answer: {
+        en: "The GHG Protocol Corporate Accounting and Reporting Standard is the globally accepted foundation, supplemented by regional emission factors for the Saudi energy grid and sector-specific guidance where applicable.",
+        ar: "معيار محاسبة الشركات وإعداد تقاريرها لبروتوكول GHG هو الأساس المقبول عالمياً، مدعوم بمعاملات انبعاث إقليمية لشبكة الطاقة السعودية وإرشادات خاصة بالقطاع حيثما ينطبق.",
+      },
+    },
+    {
+      question: {
+        en: "Which Scope 3 categories matter most for Saudi businesses?",
+        ar: "أي فئات النطاق 3 الأهم للشركات السعودية؟",
+      },
+      answer: {
+        en: "Purchased goods and services, business travel, and use of sold products typically represent the largest Scope 3 contributors for most Saudi enterprises, and should be prioritized in data collection.",
+        ar: "السلع والخدمات المشتراة، السفر التجاري، واستخدام المنتجات المباعة عادة تمثل أكبر مساهمي النطاق 3 لمعظم المؤسسات السعودية، ولازم تُعطى أولوية بجمع البيانات.",
+      },
+    },
+    {
+      question: {
+        en: "What comes after measuring your carbon footprint?",
+        ar: "شو يجي بعد قياس بصمتك الكربونية؟",
+      },
+      answer: {
+        en: "Once you have a verified baseline, set science-based reduction targets validated by the Science Based Targets initiative, prioritizing initiatives like energy efficiency, renewable procurement, and supply chain engagement.",
+        ar: "بمجرد ما يكون عندك خط أساس موثق، حددي أهداف تخفيض قائمة على العلم معتمدة من مبادرة الأهداف العلمية، وأعطي أولوية لمبادرات زي كفاءة الطاقة، شراء الطاقة المتجددة، وإشراك سلسلة التوريد.",
+      },
+    },
+    {
+      question: {
+        en: "How can companies avoid errors in manual carbon calculations?",
+        ar: "كيف تقدر الشركات تتجنب الأخطاء بحسابات الكربون اليدوية؟",
+      },
+      answer: {
+        en: "Automated platforms that connect directly to utility providers, ERP systems, and supplier data eliminate spreadsheet-based calculation errors and ensure emission factors reflect the specific context of operating in Saudi Arabia.",
+        ar: "المنصات الآلية اللي تتصل مباشرة بمزودي المرافق وأنظمة ERP وبيانات الموردين تلغي أخطاء الحساب القائمة على الإكسل وتضمن إن معاملات الانبعاث تعكس السياق المحدد للعمل بالسعودية.",
+      },
+    },
+  ],
   title: {
     en: "Carbon Footprint Measurement for Saudi Businesses: A Practical Guide for 2026",
     ar: "قياس البصمة الكربونية للشركات السعودية: دليل عملي لعام 2026",

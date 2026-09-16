@@ -1,5 +1,51 @@
 export const post = {
   slug: "esg-software-middle-east",
+  quickAnswer: {
+    en: "The right ESG software for Saudi and Middle East enterprises should offer automated Scope 1-3 GHG accounting, support for GRI, IFRS S1/S2, and Tadawul disclosure requirements, bilingual Arabic/English reporting, and Saudi-specific emission factors — not just a generic global platform adapted after the fact.",
+    ar: "برنامج ESG المناسب للمؤسسات السعودية والشرق أوسطية لازم يقدم محاسبة آلية لانبعاثات النطاق 1-3، دعم لمتطلبات إفصاح GRI وIFRS S1/S2 وتداول، تقارير ثنائية اللغة عربي/إنجليزي، ومعاملات انبعاثات خاصة بالسعودية — مو بس منصة عالمية عامة اتعدّلت لاحقاً.",
+  },
+  faq: [
+    {
+      question: {
+        en: "What features should ESG software have for Saudi companies?",
+        ar: "شو الميزات اللي لازم يكون فيها برنامج ESG للشركات السعودية؟",
+      },
+      answer: {
+        en: "Comprehensive Scope 1-3 GHG accounting, support for GRI/IFRS S1/S2/GHG Protocol, automated ERP integration, bilingual Arabic-English support, audit-ready reporting, AI-powered analytics, and real-time executive dashboards.",
+        ar: "محاسبة شاملة لانبعاثات النطاق 1-3، دعم لـGRI/IFRS S1/S2/بروتوكول GHG، تكامل آلي مع ERP، دعم ثنائي اللغة عربي-إنجليزي، تقارير جاهزة للتدقيق، تحليلات مدعومة بالذكاء الاصطناعي، ولوحات معلومات تنفيذية بالوقت الفعلي.",
+      },
+    },
+    {
+      question: {
+        en: "Why doesn't a global ESG platform work well for Saudi enterprises?",
+        ar: "ليش منصة ESG عالمية ما تشتغل كويس للمؤسسات السعودية؟",
+      },
+      answer: {
+        en: "Generic global platforms often lack Saudi-specific emission factors for the local electricity grid, alignment with CMA and Tadawul requirements, and native Arabic reporting — gaps that add implementation time and reduce accuracy.",
+        ar: "المنصات العالمية العامة غالباً ناقصها معاملات انبعاثات خاصة بالسعودية لشبكة الكهرباء المحلية، وتوافق مع متطلبات هيئة السوق المالية وتداول، وتقارير عربية أصيلة — فجوات تزيد وقت التنفيذ وتقلل الدقة.",
+      },
+    },
+    {
+      question: {
+        en: "How long does ESG software implementation typically take?",
+        ar: "قديش عادة ياخذ تنفيذ برنامج ESG؟",
+      },
+      answer: {
+        en: "A phased approach — starting with Scope 1 and 2 emissions before expanding to Scope 3 — typically delivers faster time-to-value. A platform built for regional requirements from the start reduces implementation complexity significantly compared to adapting a global tool.",
+        ar: "نهج مرحلي — يبدأ بانبعاثات النطاق 1 و2 قبل التوسع للنطاق 3 — عادة يحقق قيمة أسرع. منصة مبنية للمتطلبات الإقليمية من البداية تقلل تعقيد التنفيذ بشكل كبير مقارنة بتعديل أداة عالمية.",
+      },
+    },
+    {
+      question: {
+        en: "Does ESG software need to support Arabic reporting?",
+        ar: "هل برنامج ESG لازم يدعم التقارير بالعربي؟",
+      },
+      answer: {
+        en: "Yes. Many Saudi regulators, boards, and stakeholders require or strongly prefer bilingual disclosures. Native Arabic support — not just translated interfaces — is essential for credible local reporting.",
+        ar: "أيوا. كثير جهات تنظيمية سعودية ومجالس إدارة وأصحاب مصلحة يطلبوا أو يفضلوا بشدة إفصاحات ثنائية اللغة. الدعم العربي الأصيل — مش بس واجهات مترجمة — ضروري لتقارير محلية موثوقة.",
+      },
+    },
+  ],
   title: {
     en: "ESG Software for Middle East Enterprises: What to Look For in 2026",
     ar: "برامج ESG للمؤسسات في الشرق الأوسط: ما الذي تبحث عنه في 2026",

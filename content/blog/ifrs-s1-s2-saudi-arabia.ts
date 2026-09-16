@@ -1,5 +1,51 @@
 export const post = {
   slug: "ifrs-s1-s2-saudi-arabia",
+  quickAnswer: {
+    en: "IFRS S1 and S2 are international sustainability disclosure standards issued by the ISSB. S1 covers general sustainability-related financial disclosures, while S2 focuses specifically on climate risks and Scope 1, 2, and 3 emissions. Saudi listed companies are increasingly expected to align with both.",
+    ar: "IFRS S1 وS2 معياران دوليان للإفصاح عن الاستدامة أصدرهما مجلس معايير الاستدامة الدولية. S1 يغطي الإفصاحات المالية العامة المتعلقة بالاستدامة، بينما S2 يركز تحديداً على مخاطر المناخ وانبعاثات النطاق 1 و2 و3. الشركات السعودية المدرجة يُتوقع منها بشكل متزايد التوافق مع الاثنين.",
+  },
+  faq: [
+    {
+      question: {
+        en: "Is IFRS S1/S2 mandatory for Saudi companies?",
+        ar: "هل IFRS S1/S2 إلزامي للشركات السعودية؟",
+      },
+      answer: {
+        en: "The Capital Market Authority has signaled intent to align local disclosure requirements with IFRS sustainability standards. It's increasingly becoming a compliance expectation for Tadawul-listed companies rather than a voluntary practice.",
+        ar: "هيئة السوق المالية أشارت لنيتها توافق متطلبات الإفصاح المحلية مع معايير استدامة IFRS. صار توقع امتثال متزايد للشركات المدرجة بتداول بدل ما يكون ممارسة طوعية.",
+      },
+    },
+    {
+      question: {
+        en: "What's the difference between IFRS S1 and S2?",
+        ar: "شو الفرق بين IFRS S1 وS2؟",
+      },
+      answer: {
+        en: "IFRS S1 sets general requirements for disclosing sustainability-related risks and opportunities that affect financial performance. IFRS S2 builds on S1 with climate-specific requirements, including physical and transition risks and GHG emissions disclosure.",
+        ar: "IFRS S1 يضع متطلبات عامة للإفصاح عن مخاطر وفرص الاستدامة اللي تأثر على الأداء المالي. IFRS S2 يبني على S1 بمتطلبات خاصة بالمناخ، تشمل مخاطر فيزيائية ومخاطر انتقال والإفصاح عن انبعاثات الغازات الدفيئة.",
+      },
+    },
+    {
+      question: {
+        en: "What are the four content areas required under IFRS S1?",
+        ar: "شو المجالات الأربعة المطلوبة تحت IFRS S1؟",
+      },
+      answer: {
+        en: "Governance, strategy, risk management, and metrics and targets — companies must disclose how each area relates to sustainability risks that could reasonably affect financial reporting decisions.",
+        ar: "الحوكمة، الاستراتيجية، إدارة المخاطر، والمقاييس والأهداف — الشركات لازم تفصح كيف كل مجال مرتبط بمخاطر استدامة ممكن تأثر بشكل معقول على قرارات التقارير المالية.",
+      },
+    },
+    {
+      question: {
+        en: "How should a company start preparing for IFRS S1/S2 compliance?",
+        ar: "كيف تبدأ الشركة تستعد للامتثال لـ IFRS S1/S2؟",
+      },
+      answer: {
+        en: "Start with a gap analysis comparing current reporting against the new standards, then build data collection processes for GHG emissions across all three scopes, and engage board-level governance structures required under S1.",
+        ar: "ابدئي بتحليل فجوات يقارن التقارير الحالية مع المعايير الجديدة، وبعدها ابني عمليات جمع بيانات لانبعاثات الغازات الدفيئة عبر النطاقات الثلاثة، وأشركي هياكل حوكمة على مستوى مجلس الإدارة المطلوبة تحت S1.",
+      },
+    },
+  ],
   title: {
     en: "IFRS S1 and S2: What Saudi Companies Need to Know",
     ar: "IFRS S1 وS2: ما تحتاج الشركات السعودية معرفته",
