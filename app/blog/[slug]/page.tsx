@@ -55,7 +55,7 @@ export default function BlogPostPage() {
         {/* Quick Answer — GEO */}
         {post.quickAnswer && (
           <div className="mb-10 p-5 rounded-xl border border-[#00E5A0]/20 bg-[#00E5A0]/5">
-            <p className="text-white/80 text-sm leading-relaxed">
+            <p className="text-[#050D0A] dark:text-white/80 text-sm leading-relaxed">
               {isAr ? post.quickAnswer.ar : post.quickAnswer.en}
             </p>
           </div>
