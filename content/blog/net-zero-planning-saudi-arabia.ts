@@ -1,5 +1,9 @@
 export const post = {
   slug: "net-zero-planning-saudi-arabia",
+  quickAnswer: {
+    en: "Net Zero means balancing the greenhouse gases a company emits with an equal amount removed from the atmosphere, achieved primarily through deep emissions cuts across Scope 1, 2, and 3, with only unavoidable residual emissions offset by verified carbon removals.",
+    ar: "الحياد الصفري يعني موازنة الغازات الدفيئة اللي تصدرها الشركة مع كمية مماثلة تُزال من الغلاف الجوي، ويتحقق أساساً بتخفيضات عميقة بالانبعاثات عبر النطاق 1 و2 و3، والانبعاثات المتبقية اللي يتعذر تجنبها بس تتعوض بإزالة كربون موثقة.",
+  },
   faq: [
     {
       question: {
