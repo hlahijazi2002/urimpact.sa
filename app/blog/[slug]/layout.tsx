@@ -6,7 +6,23 @@ import { post as post5 } from "../../../content/blog/esg-software-middle-east";
 import { post as post6 } from "../../../content/blog/carbon-footprint-measurement-saudi-arabia";
 import { post as post7 } from "../../../content/blog/ai-tools-esg-reporting-middle-east";
 
-const posts = [post1, post2, post3, post4, post5, post6, post7];
+type BlogPost = {
+  slug: string;
+  title: { en: string; ar: string };
+  date: string;
+  description: { en: string; ar: string };
+  sections: {
+    heading: { en: string; ar: string };
+    body: { en: string; ar: string };
+  }[];
+  faq?: {
+    question: { en: string; ar: string };
+    answer: { en: string; ar: string };
+  }[];
+  quickAnswer?: { en: string; ar: string };
+};
+
+const posts: BlogPost[] = [post1, post2, post3, post4, post5, post6, post7];
 
 export async function generateMetadata({
   params,
@@ -82,12 +98,33 @@ export default function BlogPostLayout({
     },
   };
 
+  const faqSchema = post.faq
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: post.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question.en,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer.en,
+          },
+        })),
+      }
+    : null;
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
       {children}
     </>
   );
