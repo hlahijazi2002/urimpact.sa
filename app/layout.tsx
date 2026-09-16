@@ -25,7 +25,8 @@ const tajawal = Tajawal({
 
 export const metadata: Metadata = {
   title: {
-    default: "URIMPACT",
+    default:
+      "URIMPACT | AI-Powered ESG & GHG Emissions Platform for Saudi Arabia",
     template: "%s | URIMPACT",
   },
   description:
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
     canonical: "https://urimpact.sa",
     languages: {
       "en-SA": "https://urimpact.sa",
-      "ar-SA": "https://urimpact.sa",
+      "ar-SA": "https://urimpact.sa/ar",
     },
   },
   openGraph: {
