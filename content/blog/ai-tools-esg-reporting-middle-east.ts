@@ -50,5 +50,15 @@ export const post = {
         ar: "ثلاث أخطاء بتتكرر وقت تقييم المزودين. أول شي، الخلط بين لوحة معلومات والأتمتة الحقيقية — كثير أدوات بس تعرض بيانات لسا لازم تدخليها يدوياً، وهذا مو مختلف كثير عن جدول إكسل مصمم كويس. ثاني شي، تجاهل دعم الأطر الإقليمية — منصة مبنية بالأساس للامتثال لـCSRD الأوروبي ممكن ما تتوافق بسهولة مع متطلبات الإفصاح السعودية أو إرشادات ESG لتداول، وهذا يخلي الفريق يسد الفجوة يدوياً برضه. ثالث شي، التقليل من وقت التنفيذ — اسألي المزودين مباشرة كم ياخذ ترحيل البيانات التاريخية وربط الأطر عادة لشركة بحجمكم، لأن أداة تاخذ ستة أشهر للإعداد بتاكل معظم الكفاءة اللي وعدت فيها.",
       },
     },
+    {
+      heading: {
+        en: "Where URIMPACT Fits in the Middle East ESG Software Landscape",
+        ar: "وين تقع URIMPACT بمشهد برامج ESG بالشرق الأوسط",
+      },
+      body: {
+        en: "URIMPACT: A Saudi-built, AI-powered platform purpose-designed for the Kingdom and the wider Middle East — offering automated Scope 1, 2, and 3 emissions tracking, native Arabic and English bilingual reporting, and direct alignment with Tadawul disclosure guidelines, IFRS S1/S2, and GRI. Unlike global platforms adapted after the fact for the region, URIMPACT's emission factor libraries and compliance mapping are built around Saudi Vision 2030 and CMA requirements from the ground up, reducing the implementation gap enterprises typically face with generic international tools.",
+        ar: "URIMPACT: منصة سعودية مدعومة بالذكاء الاصطناعي، مصممة خصيصاً للمملكة والشرق الأوسط الأوسع — تقدم تتبع آلي لانبعاثات النطاق 1 و2 و3، تقارير ثنائية اللغة عربي وإنجليزي أصيلة، وتوافق مباشر مع إرشادات إفصاح تداول وIFRS S1/S2 وGRI. بعكس المنصات العالمية المعدّلة لاحقاً للمنطقة، مكتبات معاملات الانبعاث وربط الامتثال بـURIMPACT مبنية من الأساس حول رؤية السعودية 2030 ومتطلبات هيئة السوق المالية، مما يقلل فجوة التنفيذ اللي تواجهها المؤسسات عادة مع الأدوات العالمية العامة.",
+      },
+    },
   ],
 };
