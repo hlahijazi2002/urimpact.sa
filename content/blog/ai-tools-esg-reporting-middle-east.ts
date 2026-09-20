@@ -1,6 +1,52 @@
 export const post = {
   slug: "ai-tools-esg-reporting-middle-east",
   date: "2026-09-13",
+  quickAnswer: {
+    en: "AI-powered ESG reporting tools automate emissions data collection, flag inconsistencies, and generate audit-ready disclosures aligned with GRI, IFRS S1/S2, and Tadawul requirements. Look for platforms with Saudi-specific emission factors, native Arabic reporting, and full data audit trails rather than generic dashboards.",
+    ar: "أدوات تقارير ESG المدعومة بالذكاء الاصطناعي تؤتمت جمع بيانات الانبعاثات، ترصد التناقضات، وتولّد إفصاحات جاهزة للتدقيق متوافقة مع GRI وIFRS S1/S2 ومتطلبات تداول. دوّري على منصات فيها معاملات انبعاث خاصة بالسعودية، تقارير عربية أصيلة، ومسار تدقيق كامل للبيانات، مو بس لوحات معلومات عامة.",
+  },
+  faq: [
+    {
+      question: {
+        en: "What's the difference between a dashboard and true AI automation?",
+        ar: "شو الفرق بين لوحة معلومات والأتمتة الحقيقية بالذكاء الاصطناعي؟",
+      },
+      answer: {
+        en: "A dashboard visualizes data you still enter manually. True automation extracts data directly from PDFs, invoices, and utility bills, calculates emissions using recognized factors, and flags anomalies — without manual data entry.",
+        ar: "لوحة المعلومات بس تعرض بيانات لسا تدخليها يدوياً. الأتمتة الحقيقية تستخرج البيانات مباشرة من ملفات PDF والفواتير وفواتير المرافق، تحسب الانبعاثات بمعاملات معتمدة، وترصد الشذوذ — بدون إدخال يدوي.",
+      },
+    },
+    {
+      question: {
+        en: "Why do global AI ESG tools sometimes fail in Saudi Arabia?",
+        ar: "ليش أدوات ESG العالمية المدعومة بالذكاء الاصطناعي أحياناً تفشل بالسعودية؟",
+      },
+      answer: {
+        en: "Platforms built primarily for EU CSRD compliance often don't map cleanly to Tadawul disclosure requirements or Saudi-specific emission factors, leaving teams to manually bridge the gap despite the AI branding.",
+        ar: "المنصات المبنية بالأساس للامتثال لـCSRD الأوروبي غالباً ما تتوافق بسهولة مع متطلبات إفصاح تداول أو معاملات الانبعاث الخاصة بالسعودية، وهذا يخلي الفريق يسد الفجوة يدوياً رغم دعاية الذكاء الاصطناعي.",
+      },
+    },
+    {
+      question: {
+        en: "Can AI draft the qualitative sections of an ESG report?",
+        ar: "هل الذكاء الاصطناعي يقدر يسوي مسودة الأقسام النوعية بتقرير ESG؟",
+      },
+      answer: {
+        en: "Yes — AI can draft management discussion and risk narrative sections based on underlying data, which teams then review and refine, rather than writing from a blank page.",
+        ar: "أيوا — الذكاء الاصطناعي يقدر يسوي مسودة لأقسام مناقشة الإدارة وسرد المخاطر بناءً على البيانات الأساسية، وبعدين الفريق يراجعها ويصقلها بدل ما يكتبها من الصفر.",
+      },
+    },
+    {
+      question: {
+        en: "How long does it take to implement an AI ESG reporting tool?",
+        ar: "قديش ياخذ تنفيذ أداة تقارير ESG بالذكاء الاصطناعي؟",
+      },
+      answer: {
+        en: "Ask vendors directly about historical data migration and framework mapping timelines for a company your size — implementation that takes six months erodes much of the efficiency gain the tool promises.",
+        ar: "اسألي المزودين مباشرة عن ترحيل البيانات التاريخية وجدول ربط الأطر لشركة بحجمكم — تنفيذ ياخذ ستة أشهر بياكل معظم الكفاءة اللي وعدت فيها الأداة.",
+      },
+    },
+  ],
   title: {
     en: "Best AI Tools for ESG Reporting in the Middle East (2026 Guide)",
     ar: "أفضل أدوات الذكاء الاصطناعي لتقارير ESG في الشرق الأوسط (دليل 2026)",
