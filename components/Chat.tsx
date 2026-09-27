@@ -41,12 +41,63 @@ const UI = {
   tooltip: { en: "💬 Ask about sustainability!", ar: "💬 اسأل عن الاستدامة!" },
 };
 
+function renderMessageContent(text: string) {
+  const combinedRegex =
+    /(https?:\/\/[^\s]+)|([\w.-]+@[\w.-]+\.\w+)|(\+?966\s?5\d{8})/g;
+  const parts: (string | JSX.Element)[] = [];
+  let lastIndex = 0;
+  let match;
+  let key = 0;
+
+  while ((match = combinedRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    let matched = match[0];
+    const trailingPunct = matched.match(/[.,!?;:]+$/);
+    if (trailingPunct) {
+      matched = matched.slice(0, -trailingPunct[0].length);
+    }
+
+    let href = "";
+    if (matched.startsWith("http")) {
+      href = matched;
+    } else if (matched.includes("@")) {
+      href = `mailto:${matched}`;
+    } else {
+      href = `https://wa.me/${matched.replace(/[^\d]/g, "")}`;
+    }
+
+    parts.push(
+      <a
+        key={key++}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline font-semibold break-all"
+      >
+        {matched}
+      </a>,
+    );
+
+    lastIndex = match.index + matched.length;
+    if (trailingPunct) {
+      parts.push(trailingPunct[0]);
+      lastIndex += trailingPunct[0].length;
+    }
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts;
+}
 export default function Chat() {
   const { lang } = useLang();
   const { theme } = useTheme();
   const isAr = lang === "ar";
   const isDark = theme === "dark";
-
   const [isOpen, setIsOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -234,7 +285,7 @@ export default function Chat() {
                         : `${aiBubble} rounded-tl-none`
                     }`}
                   >
-                    {m.content}
+                    {renderMessageContent(m.content)}
                   </div>
                 </div>
               ))}

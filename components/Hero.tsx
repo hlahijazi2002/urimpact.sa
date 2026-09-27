@@ -191,14 +191,13 @@ function DashboardMockup({ isAr }: { isAr: boolean }) {
 
 function AnimatedStat({ value, label }: { value: string; label: string }) {
   const match = value.match(/(\d+)(?:–(\d+))?%/);
-  const [display, setDisplay] = useState(
-    match ? (match[2] ? "0–0%" : "0%") : value,
-  );
+  const [display, setDisplay] = useState(value);
   const [started, setStarted] = useState(false);
 
   const start = () => {
     if (started || !match) return;
     setStarted(true);
+    setDisplay(match[2] ? "0–0%" : "0%");
     const end1 = parseInt(match[1]);
     const end2 = match[2] ? parseInt(match[2]) : null;
     const duration = 1200;

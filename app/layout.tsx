@@ -60,6 +60,7 @@ export const metadata: Metadata = {
     languages: {
       "en-SA": "https://urimpact.sa",
       "ar-SA": "https://urimpact.sa/ar",
+      "x-default": "https://urimpact.sa",
     },
   },
   openGraph: {
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
     siteName: "URIMPACT",
     title: "URIMPACT — Measure. Manage. Mitigate.",
     description:
-      "AI-powered sustainability platform for GHG accounting, ESG management, and Net Zero planning. Trusted by leading institutions across Saudi Arabia.",
+      "URIMPACT: AI-powered ESG & GHG platform for Saudi & Middle East enterprises — measure emissions, automate reporting, and accelerate Net Zero.",
     locale: "en_SA",
     alternateLocale: ["ar_SA"],
     images: [
