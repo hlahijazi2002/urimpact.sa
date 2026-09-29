@@ -42,21 +42,22 @@ const UI = {
 };
 
 function renderMessageContent(text: string) {
-  const combinedRegex =
+  const linkRegex =
     /(https?:\/\/[^\s]+)|([\w.-]+@[\w.-]+\.\w+)|(\+?966\s?5\d{8})/g;
   const parts: (string | JSX.Element)[] = [];
   let lastIndex = 0;
   let match;
   let key = 0;
 
-  while ((match = combinedRegex.exec(text)) !== null) {
+  while ((match = linkRegex.exec(text)) !== null) {
     if (match.index > lastIndex) {
       parts.push(text.slice(lastIndex, match.index));
     }
+
     let matched = match[0];
-    const trailingPunct = matched.match(/[.,!?;:]+$/);
-    if (trailingPunct) {
-      matched = matched.slice(0, -trailingPunct[0].length);
+    const trailing = matched.match(/[.,!?;:)]+$/);
+    if (trailing) {
+      matched = matched.slice(0, -trailing[0].length);
     }
 
     let href = "";
@@ -65,7 +66,7 @@ function renderMessageContent(text: string) {
     } else if (matched.includes("@")) {
       href = `mailto:${matched}`;
     } else {
-      href = `https://wa.me/${matched.replace(/[^\d]/g, "")}`;
+      href = `https://wa.me/${matched.replace(/\D/g, "")}`;
     }
 
     parts.push(
@@ -74,6 +75,7 @@ function renderMessageContent(text: string) {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
+        dir="ltr"
         className="underline font-semibold break-all"
       >
         {matched}
@@ -81,10 +83,6 @@ function renderMessageContent(text: string) {
     );
 
     lastIndex = match.index + matched.length;
-    if (trailingPunct) {
-      parts.push(trailingPunct[0]);
-      lastIndex += trailingPunct[0].length;
-    }
   }
 
   if (lastIndex < text.length) {
