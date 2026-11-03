@@ -8,6 +8,14 @@ import Navbar from "@/components/Navbar";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { headers } from "next/headers";
 import Script from "next/script";
+import {
+  SITE,
+  OG_IMAGE,
+  getLocale,
+  getPath,
+  urlFor,
+  localizedAlternates,
+} from "@/lib/seo";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -23,14 +31,30 @@ const tajawal = Tajawal({
   preload: true,
 });
 
-export const metadata: Metadata = {
-  title: {
-    default:
-      "URIMPACT | AI-Powered ESG & GHG Emissions Platform for Saudi Arabia",
-    template: "%s | URIMPACT",
+const HOME = {
+  en: {
+    title: "URIMPACT | ESG & Carbon Accounting Software for Saudi Arabia",
+    description:
+      "AI-powered ESG and carbon accounting platform for Saudi enterprises. Track Scope 1-3 emissions, automate IFRS S1/S2 and GRI reports, and plan your Net Zero path.",
+    og: "URIMPACT — Measure. Manage. Mitigate.",
   },
-  description:
-    "URIMPACT is an AI-powered sustainability platform helping enterprises across the Middle East measure GHG emissions (Scope 1, 2 & 3), manage ESG performance, automate sustainability reporting, and accelerate Net Zero — aligned with Saudi Vision 2030, GRI, IFRS S1/S2, and GHG Protocol.",
+  ar: {
+    title: "URIMPACT | منصة ذكية لإدارة ESG وانبعاثات الكربون في السعودية",
+    description:
+      "منصة URIMPACT المدعومة بالذكاء الاصطناعي تساعد المؤسسات في السعودية والشرق الأوسط على قياس انبعاثات النطاقات 1 و2 و3، وأتمتة تقارير ESG وفق IFRS S1/S2 وGRI، وتسريع مسار الحياد الصفري.",
+    og: "URIMPACT — قِس. أدِر. خفّف.",
+  },
+};
+
+export function generateMetadata(): Metadata {
+  const locale = getLocale();
+  const path = getPath();
+  const isAr = locale === "ar";
+  const c = HOME[locale];
+
+  return {
+    title: { default: c.title, template: "%s | URIMPACT" },
+    description: c.description,
   keywords: [
     "ESG management platform",
     "GHG emissions tracking",
@@ -51,55 +75,38 @@ export const metadata: Metadata = {
     "قياس انبعاثات الكربون",
     "تقارير الاستدامة",
   ],
-  authors: [{ name: "URIMPACT", url: "https://urimpact.sa" }],
-  creator: "URIMPACT",
-  publisher: "URIMPACT",
-  metadataBase: new URL("https://urimpact.sa"),
-  alternates: {
-    canonical: "https://urimpact.sa",
-    languages: {
-      "en-SA": "https://urimpact.sa",
-      "ar-SA": "https://urimpact.sa/ar",
-      "x-default": "https://urimpact.sa",
+    authors: [{ name: "URIMPACT", url: SITE }],
+    creator: "URIMPACT",
+    publisher: "URIMPACT",
+    metadataBase: new URL(SITE),
+    alternates: localizedAlternates(path, locale),
+    openGraph: {
+      type: "website",
+      url: urlFor(path, locale),
+      siteName: "URIMPACT",
+      title: c.og,
+      description: c.description,
+      locale: isAr ? "ar_SA" : "en_SA",
+      alternateLocale: [isAr ? "en_SA" : "ar_SA"],
+      images: [OG_IMAGE],
     },
-  },
-  openGraph: {
-    type: "website",
-    url: "https://urimpact.sa",
-    siteName: "URIMPACT",
-    title: "URIMPACT — Measure. Manage. Mitigate.",
-    description:
-      "URIMPACT: AI-powered ESG & GHG platform for Saudi & Middle East enterprises — measure emissions, automate reporting, and accelerate Net Zero.",
-    locale: "en_SA",
-    alternateLocale: ["ar_SA"],
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "URIMPACT — Sustainability Intelligence Platform",
-        type: "image/png",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "URIMPACT — Measure. Manage. Mitigate.",
-    description:
-      "AI-powered sustainability platform for GHG accounting, ESG management, and Net Zero planning across the Middle East.",
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    twitter: {
+      card: "summary_large_image",
+      title: c.og,
+      description: c.description,
+      images: [OG_IMAGE.url],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
   icons: {
     icon: [
       { url: "/favicon.ico?v=3" },
@@ -110,8 +117,9 @@ export const metadata: Metadata = {
       { url: "/apple-touch-icon.png?v=3", sizes: "180x180", type: "image/png" },
     ],
   },
-  category: "technology",
-};
+    category: "technology",
+  };
+}
 
 export default function RootLayout({
   children,

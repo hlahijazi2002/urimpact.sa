@@ -1,7 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
 import { useLang } from "@/context/LangContext";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 const content = {
@@ -44,7 +43,6 @@ export default function CareersPage() {
 
   return (
     <>
-      <Navbar />
       <main
         className="relative bg-[#050D0A] min-h-screen pt-32 pb-24"
         dir={isAr ? "rtl" : "ltr"}

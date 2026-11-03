@@ -1,4 +1,3 @@
-import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import Partners from "../components/Partners";
 import Problem from "../components/Problem";
@@ -24,7 +23,6 @@ const Webinars = dynamic(() => import("@/components/Webinars"), {
 export default function HomePage() {
   return (
     <main className="bg-[#050D0A] min-h-screen">
-      <Navbar />
       <Hero />
       <Partners />
       <Problem />
