@@ -1,269 +1,285 @@
 "use client";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
 
-const FRAMEWORK_STYLES: Record<
-  string,
-  {
-    darkCard: string;
-    lightCard: string;
-    nameText: string;
-    lightNameText: string;
-    dot: string;
-    lightDot: string;
-    badge: string;
-    lightBadge: string;
-    abbr: string;
-    abbrAr: string;
-  }
-> = {
+const ease = [0.22, 1, 0.36, 1] as const;
+const BACKGROUND = "/earth-hero-poster.jpg";
+
+const META: Record<string, { en: string; ar: string; color: string }> = {
   GRI: {
-    darkCard:
-      "dark:bg-[#1B4332]/60 dark:border-[#2D6A4F]/50 dark:hover:bg-[#1B4332]/80",
-    lightCard: "bg-[#ECFDF5] border-[#6EE7B7]/60 hover:bg-[#D1FAE5]",
-    nameText: "dark:text-[#52B788]",
-    lightNameText: "text-[#065F46]",
-    dot: "dark:bg-[#52B788]",
-    lightDot: "bg-[#059669]",
-    badge: "dark:border-[#2D6A4F]/50 dark:text-[#52B788]",
-    lightBadge: "border-[#6EE7B7]/60 text-[#065F46]",
-    abbr: "Global Reporting Initiative",
-    abbrAr: "مبادرة التقارير العالمية",
+    en: "Global Reporting Initiative",
+    ar: "مبادرة التقارير العالمية",
+    color: "#52B788",
   },
   SASB: {
-    darkCard:
-      "dark:bg-[#1A3A5C]/60 dark:border-[#2563EB]/40 dark:hover:bg-[#1A3A5C]/80",
-    lightCard: "bg-[#EFF6FF] border-[#93C5FD]/60 hover:bg-[#DBEAFE]",
-    nameText: "dark:text-[#60A5FA]",
-    lightNameText: "text-[#1D4ED8]",
-    dot: "dark:bg-[#60A5FA]",
-    lightDot: "bg-[#2563EB]",
-    badge: "dark:border-[#2563EB]/40 dark:text-[#60A5FA]",
-    lightBadge: "border-[#93C5FD]/60 text-[#1D4ED8]",
-    abbr: "Sustainability Accounting",
-    abbrAr: "محاسبة الاستدامة",
+    en: "Sustainability Accounting",
+    ar: "محاسبة الاستدامة",
+    color: "#60A5FA",
   },
   TCFD: {
-    darkCard:
-      "dark:bg-[#312E81]/60 dark:border-[#6D28D9]/40 dark:hover:bg-[#312E81]/80",
-    lightCard: "bg-[#F5F3FF] border-[#C4B5FD]/60 hover:bg-[#EDE9FE]",
-    nameText: "dark:text-[#A78BFA]",
-    lightNameText: "text-[#6D28D9]",
-    dot: "dark:bg-[#A78BFA]",
-    lightDot: "bg-[#7C3AED]",
-    badge: "dark:border-[#6D28D9]/40 dark:text-[#A78BFA]",
-    lightBadge: "border-[#C4B5FD]/60 text-[#6D28D9]",
-    abbr: "Climate Financial Disclosures",
-    abbrAr: "الإفصاحات المناخية المالية",
+    en: "Climate Financial Disclosures",
+    ar: "الإفصاحات المناخية المالية",
+    color: "#A78BFA",
   },
   "IFRS S1/S2": {
-    darkCard:
-      "dark:bg-[#7C2D12]/60 dark:border-[#EA580C]/40 dark:hover:bg-[#7C2D12]/80",
-    lightCard: "bg-[#FFF7ED] border-[#FDBA74]/60 hover:bg-[#FFEDD5]",
-    nameText: "dark:text-[#FB923C]",
-    lightNameText: "text-[#C2410C]",
-    dot: "dark:bg-[#FB923C]",
-    lightDot: "bg-[#EA580C]",
-    badge: "dark:border-[#EA580C]/40 dark:text-[#FB923C]",
-    lightBadge: "border-[#FDBA74]/60 text-[#C2410C]",
-    abbr: "International Financial Reporting",
-    abbrAr: "معايير التقارير المالية الدولية",
+    en: "International Financial Reporting",
+    ar: "معايير التقارير المالية الدولية",
+    color: "#FB923C",
   },
   CSRD: {
-    darkCard:
-      "dark:bg-[#14532D]/60 dark:border-[#16A34A]/40 dark:hover:bg-[#14532D]/80",
-    lightCard: "bg-[#F0FDF4] border-[#86EFAC]/60 hover:bg-[#DCFCE7]",
-    nameText: "dark:text-[#4ADE80]",
-    lightNameText: "text-[#15803D]",
-    dot: "dark:bg-[#4ADE80]",
-    lightDot: "bg-[#16A34A]",
-    badge: "dark:border-[#16A34A]/40 dark:text-[#4ADE80]",
-    lightBadge: "border-[#86EFAC]/60 text-[#15803D]",
-    abbr: "Corporate Sustainability Reporting",
-    abbrAr: "تقارير استدامة الشركات",
+    en: "Corporate Sustainability Reporting",
+    ar: "تقارير استدامة الشركات",
+    color: "#4ADE80",
   },
   "GHG Protocol": {
-    darkCard:
-      "dark:bg-[#164E63]/60 dark:border-[#0891B2]/40 dark:hover:bg-[#164E63]/80",
-    lightCard: "bg-[#ECFEFF] border-[#67E8F9]/60 hover:bg-[#CFFAFE]",
-    nameText: "dark:text-[#22D3EE]",
-    lightNameText: "text-[#0E7490]",
-    dot: "dark:bg-[#22D3EE]",
-    lightDot: "bg-[#0891B2]",
-    badge: "dark:border-[#0891B2]/40 dark:text-[#22D3EE]",
-    lightBadge: "border-[#67E8F9]/60 text-[#0E7490]",
-    abbr: "Greenhouse Gas Protocol",
-    abbrAr: "بروتوكول غازات الاحتباس الحراري",
+    en: "Greenhouse Gas Protocol",
+    ar: "بروتوكول غازات الاحتباس الحراري",
+    color: "#22D3EE",
   },
   CDP: {
-    darkCard:
-      "dark:bg-[#1E3A5F]/60 dark:border-[#2980B9]/40 dark:hover:bg-[#1E3A5F]/80",
-    lightCard: "bg-[#EFF6FF] border-[#93C5FD]/60 hover:bg-[#DBEAFE]",
-    nameText: "dark:text-[#5BA4E5]",
-    lightNameText: "text-[#1E40AF]",
-    dot: "dark:bg-[#5BA4E5]",
-    lightDot: "bg-[#2563EB]",
-    badge: "dark:border-[#2980B9]/40 dark:text-[#5BA4E5]",
-    lightBadge: "border-[#93C5FD]/60 text-[#1E40AF]",
-    abbr: "Carbon Disclosure Project",
-    abbrAr: "مشروع الإفصاح عن الكربون",
+    en: "Carbon Disclosure Project",
+    ar: "مشروع الإفصاح عن الكربون",
+    color: "#5BA4E5",
   },
   "UN SDGs": {
-    darkCard:
-      "dark:bg-[#4A1942]/60 dark:border-[#9333EA]/40 dark:hover:bg-[#4A1942]/80",
-    lightCard: "bg-[#FDF4FF] border-[#E879F9]/40 hover:bg-[#FAE8FF]",
-    nameText: "dark:text-[#E879F9]",
-    lightNameText: "text-[#7E22CE]",
-    dot: "dark:bg-[#E879F9]",
-    lightDot: "bg-[#9333EA]",
-    badge: "dark:border-[#9333EA]/40 dark:text-[#E879F9]",
-    lightBadge: "border-[#E879F9]/40 text-[#7E22CE]",
-    abbr: "Sustainable Development Goals",
-    abbrAr: "أهداف التنمية المستدامة",
+    en: "Sustainable Development Goals",
+    ar: "أهداف التنمية المستدامة",
+    color: "#E879F9",
   },
 };
+
+const UI = {
+  cta: { en: "Request a demo", ar: "اطلب عرضاً" },
+  aligned: {
+    en: "Aligned with 8 global frameworks",
+    ar: "متوافق مع ٨ معايير دولية",
+  },
+};
+
+function Cube() {
+  return (
+    <span className="relative flex h-3 w-3 items-center justify-center">
+      <motion.span
+        aria-hidden="true"
+        className="absolute h-[18px] w-[18px] rounded-[3px] border border-[#2FF0B0]/50"
+        animate={{
+          rotate: [45, 225],
+          scale: [0.9, 1.2, 0.9],
+          opacity: [0.7, 0.2, 0.7],
+        }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.span
+        aria-hidden="true"
+        className="block h-2.5 w-2.5 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_14px_rgba(0,229,160,0.7)]"
+        animate={{ rotate: [45, 135, 225] }}
+        transition={{
+          duration: 3.2,
+          repeat: Infinity,
+          ease: "easeInOut",
+          repeatType: "reverse",
+        }}
+      />
+    </span>
+  );
+}
+
+function RevealHeading({ text, reduce }: { text: string; reduce: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  return (
+    <h2
+      ref={ref}
+      aria-label={text}
+      className="max-w-2xl text-4xl font-medium leading-[1.1] text-[#F2FBF7] md:text-5xl lg:text-6xl rtl:leading-[1.3] ltr:tracking-tight"
+    >
+      {text.split(" ").map((word, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="me-[0.25em] inline-block overflow-hidden py-[0.08em] align-bottom"
+        >
+          <motion.span
+            className="inline-block"
+            initial={{ y: reduce ? 0 : "110%" }}
+            animate={inView ? { y: 0 } : undefined}
+            transition={{ duration: 0.8, delay: i * 0.06, ease }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </h2>
+  );
+}
 
 export default function Frameworks() {
   const { lang, t } = useLang();
   const f = content.frameworks;
   const isAr = lang === "ar";
+  const reduce = !!useReducedMotion();
+  const [paused, setPaused] = useState(false);
+
+  const items = f.items as string[];
+  const loop = [...items, ...items, ...items];
 
   return (
-    <section
+    <div
       id="frameworks"
-      className="relative py-10 md:py-14 lg:py-16 bg-[#050D0A] overflow-hidden"
+      role="region"
+      aria-label={t(f.sectionLabel)}
+      dir={isAr ? "rtl" : "ltr"}
+      className="relative flex min-h-[620px] flex-col justify-between overflow-hidden py-16 md:py-24"
+      style={{ backgroundColor: "#050D0A" }}
     >
-      <div className="absolute right-0 top-1/2 -translate-y-1/2 w-full h-full bg-[#00C2FF]/5 rounded-full blur-3xl" />
+      <style>{`@keyframes fw-marquee{from{transform:translateX(0)}to{transform:translateX(-33.3333%)}}`}</style>
 
-      <div className="relative z-10 container-main">
-        <div className="grid lg:grid-cols-2 gap-20 items-start">
-          {/* Left: text */}
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className={`flex items-center gap-3 mb-6 ${isAr ? "flex-row-reverse justify-end" : ""}`}
-            >
-              <span className="w-8 h-px bg-[#00C2FF]" />
-              <span className="text-[#00C2FF] text-sm font-semibold uppercase tracking-widest">
-                {t(f.sectionLabel)}
-              </span>
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-4xl lg:text-5xl font-black text-white mb-6 leading-tight"
-            >
-              {t(f.headline)}
-            </motion.h2>
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0"
+        animate={reduce ? undefined : { scale: [1, 1.06] }}
+        transition={{
+          duration: 28,
+          repeat: Infinity,
+          repeatType: "reverse",
+          ease: "easeInOut",
+        }}
+      >
+        <Image
+          src={BACKGROUND}
+          alt=""
+          fill
+          sizes="100vw"
+          quality={70}
+          className="object-cover"
+        />
+      </motion.div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(5,13,10,0.92) 0%, rgba(5,13,10,0.6) 55%, rgba(5,13,10,0.45) 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-48"
+        style={{
+          background:
+            "linear-gradient(to top, rgba(5,13,10,0.85), transparent)",
+        }}
+      />
+
+      <div className="container-main relative">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="mb-6 flex items-center gap-4"
+        >
+          <Cube />
+          <span className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#F2FBF7]/80 rtl:font-sans rtl:tracking-normal">
+            {t(f.sectionLabel)}
+          </span>
+        </motion.div>
+
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <div className="min-w-0">
+            <RevealHeading text={t(f.headline)} reduce={reduce} />
+
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: reduce ? 0 : 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.15 }}
-              className="text-white/60 text-lg leading-relaxed mb-8"
+              transition={{ duration: 0.7, delay: 0.2, ease }}
+              className="mt-6 max-w-lg text-lg leading-relaxed text-[#F2FBF7]/80"
             >
               {t(f.body)}
             </motion.p>
 
-            {/* Compliance note */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
+            <motion.span
+              initial={{ opacity: 0, y: reduce ? 0 : 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.25 }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#00C2FF]/20 bg-[#00C2FF]/5"
+              transition={{ duration: 0.6, delay: 0.3, ease }}
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#07140F]/50 px-4 py-2.5 text-xs font-semibold text-[#2FF0B0] ring-1 ring-[#2FF0B0]/30 backdrop-blur-md"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00C2FF] animate-pulse" />
-              <span className="text-[#00C2FF] text-xs font-semibold">
-                {isAr
-                  ? "متوافق مع ٨ معايير دولية"
-                  : "Aligned with 8 global frameworks"}
-              </span>
-            </motion.div>
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2FF0B0]" />
+              {t(UI.aligned)}
+            </motion.span>
           </div>
 
-          {/* Right: colored framework badges */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className={`grid grid-cols-2 gap-3 ${isAr ? "lg:order-2" : ""}`}
+          <Link
+            href="/demo"
+            className="group inline-flex items-center gap-3 rounded-full py-1.5 ps-6 pe-1.5 text-sm font-medium text-[#F2FBF7] ring-1 ring-[#F2FBF7]/60 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#F2FBF7]/10"
           >
-            {f.items.map((item, i) => {
-              const style = FRAMEWORK_STYLES[item] ?? {
-                darkCard:
-                  "dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10",
-                lightCard: "bg-gray-50 border-gray-200 hover:bg-gray-100",
-                nameText: "dark:text-white/70",
-                lightNameText: "text-gray-600",
-                dot: "dark:bg-white/40",
-                lightDot: "bg-gray-400",
-                badge: "dark:border-white/10 dark:text-white/70",
-                lightBadge: "border-gray-200 text-gray-500",
-                abbr: "",
-                abbrAr: "",
-              };
-              return (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.85, y: 12 }}
-                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.07, duration: 0.4 }}
-                  whileHover={{
-                    scale: 1.05,
-                    y: -4,
-                    boxShadow: "0 12px 32px rgba(0,229,160,0.18)",
-                  }}
-                  className={`
-                    relative flex flex-col justify-between p-4 rounded-2xl border
-                    cursor-default group overflow-hidden transition-all duration-300
-                    ${style.darkCard} ${style.lightCard}
-                  `}
-                >
-                  <div className="relative z-10">
-                    {/* Top row: dot + name */}
-                    <div
-                      className={`flex items-center gap-2 mb-2 ${isAr ? "flex-row-reverse" : ""}`}
-                    >
-                      <span
-                        className={`w-2 h-2 rounded-full flex-shrink-0 ${style.dot} ${style.lightDot}`}
-                      />
-                      <span
-                        className={`font-black text-base tracking-tight ${style.nameText} ${style.lightNameText}`}
-                      >
-                        {item}
-                      </span>
-                    </div>
-                    {/* Full name */}
-                    <p
-                      className={`text-[10px] leading-snug font-medium dark:text-white/35 text-gray-400 ${isAr ? "text-right" : "text-left"}`}
-                    >
-                      {isAr ? style.abbrAr : style.abbr}
-                    </p>
-                  </div>
-
-                  {/* Bottom: "Aligned" badge */}
-                  <div
-                    className={`relative z-10 mt-3 flex ${isAr ? "justify-end" : "justify-start"}`}
-                  >
-                    <span
-                      className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border bg-black/5 dark:bg-black/10 ${style.badge} ${style.lightBadge}`}
-                    >
-                      {isAr ? "متوافق" : "Aligned"}
-                    </span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+            {t(UI.cta)}
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2FBF7] text-[#04130D] transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                aria-hidden="true"
+                className="rtl:-scale-x-100"
+              >
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </span>
+          </Link>
         </div>
       </div>
-    </section>
+
+      <div
+        dir="ltr"
+        className="relative mt-14 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <ul
+          className="flex w-max gap-5 pe-5"
+          style={
+            reduce
+              ? undefined
+              : {
+                  animation: "fw-marquee 48s linear infinite",
+                  animationPlayState: paused ? "paused" : "running",
+                }
+          }
+        >
+          {loop.map((name, i) => {
+            const meta = META[name];
+            return (
+              <li
+                key={i}
+                aria-hidden={i >= items.length}
+                className="flex h-[150px] w-[250px] flex-shrink-0 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#F2FBF7]/35 bg-[#07140F]/25 px-5 text-center backdrop-blur-sm"
+              >
+                <span className="text-3xl font-semibold tracking-tight text-[#F2FBF7]">
+                  {name}
+                </span>
+                {meta && (
+                  <span
+                    dir={isAr ? "rtl" : "ltr"}
+                    className="text-[11px] leading-snug text-[#F2FBF7]/65"
+                  >
+                    {isAr ? meta.ar : meta.en}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
   );
 }

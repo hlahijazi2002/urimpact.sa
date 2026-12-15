@@ -14,6 +14,7 @@
     padding-right: clamp(1.5rem, 4vw, 5rem);
   }
 }
+
 :root {
   --color-emerald: #00e5a0;
   --color-cyan: #00c2ff;
@@ -26,6 +27,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -33,13 +35,11 @@ body {
   color: white;
 }
 
-/* ─── FONTS ─── */
-[lang="ar"] *,
-[lang="ar"] body {
-  font-family: var(--font-tajawal), sans-serif;
+html[lang="ar"] body {
+  font-family: var(--font-cairo), sans-serif;
 }
-[lang="en"] *,
-[lang="en"] body {
+
+html[lang="en"] body {
   font-family: var(--font-dm-sans), sans-serif;
 }
 
@@ -57,7 +57,7 @@ body {
   }
 }
 
-/* Scrollbar */
+/* ─── Scrollbar ─── */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -72,7 +72,7 @@ body {
   background: rgba(0, 229, 160, 0.5);
 }
 
-/* ─── LIGHT THEME ─── */
+/* ─── Light theme ─── */
 [data-theme="light"] {
   --color-bg: #e8f2ed;
   --color-bg-dark: #d6e8df;
@@ -89,14 +89,13 @@ body {
   background-color: var(--color-bg) !important;
 }
 
-/* ✅ NBS: إخفاء الـ blobs والـ overlay الداخلية في اللايت */
 [data-theme="light"] #nbs > .absolute.inset-0,
 [data-theme="light"] #contact > .absolute.inset-0,
 [data-theme="light"] #webinars > .absolute.inset-0 {
   display: none !important;
 }
 
-/* ─── Text overrides ─── */
+/* Text */
 [data-theme="light"] .text-white {
   color: #0d1f18 !important;
 }
@@ -124,24 +123,28 @@ body {
 [data-theme="light"] .text-white\/20 {
   color: #5a8070 !important;
 }
+[data-theme="light"] .text-\[\#00E5A0\] {
+  color: #007a4d !important;
+}
+[data-theme="light"] #about .text-white\/70 {
+  color: #2a4a3e !important;
+}
 
-/* ─── Bg overrides ─── */
+/* Backgrounds */
 [data-theme="light"] .bg-\[\#050D0A\],
 [data-theme="light"] .bg-\[\#030A07\],
-[data-theme="light"] .bg-\[\#0A1A14\],
-[data-theme="light"] .bg-\[\#0D1F18\] {
+[data-theme="light"] .bg-\[\#0A1A14\] {
   background-color: var(--color-bg) !important;
 }
-
-/* ─── Border overrides ─── */
-[data-theme="light"] .border-white\/5,
-[data-theme="light"] .border-white\/8,
-[data-theme="light"] .border-white\/10,
-[data-theme="light"] .border-white\/6 {
-  border-color: rgba(0, 80, 50, 0.15) !important;
+[data-theme="light"] .bg-\[\#0D1F18\] {
+  background-color: #1a3a2a !important;
 }
-
-/* ─── Surface bg ─── */
+[data-theme="light"] .bg-\[\#050D0A\]\/98 {
+  background-color: rgba(232, 242, 237, 0.98) !important;
+}
+[data-theme="light"] .bg-white {
+  background-color: #fff !important;
+}
 [data-theme="light"] .bg-white\/3,
 [data-theme="light"] .bg-white\/4,
 [data-theme="light"] .bg-white\/5 {
@@ -151,7 +154,13 @@ body {
   background-color: rgba(0, 80, 50, 0.04) !important;
 }
 
-/* ─── Cards ─── */
+/* Borders and cards */
+[data-theme="light"] .border-white\/5,
+[data-theme="light"] .border-white\/8,
+[data-theme="light"] .border-white\/10,
+[data-theme="light"] .border-white\/6 {
+  border-color: rgba(0, 80, 50, 0.15) !important;
+}
 [data-theme="light"] .rounded-2xl.border {
   background-color: #fff !important;
   box-shadow: 0 4px 20px rgba(0, 100, 60, 0.12) !important;
@@ -163,32 +172,7 @@ body {
   border-color: rgba(0, 100, 60, 0.12) !important;
 }
 
-[data-theme="light"] nav {
-  background-color: rgba(232, 242, 237, 0.97) !important;
-}
-[data-theme="light"] nav a {
-  color: #1a3d2e !important;
-}
-[data-theme="light"] nav .text-white {
-  color: #1a3d2e !important;
-}
-
-/* Mobile menu */
-[data-theme="light"] .bg-\[\#050D0A\]\/98 {
-  background-color: rgba(232, 242, 237, 0.98) !important;
-}
-
-/* Partners white cards stay white */
-[data-theme="light"] .bg-white {
-  background-color: #fff !important;
-}
-
-/* Dashboard showcase browser bar */
-[data-theme="light"] .bg-\[\#0D1F18\] {
-  background-color: #1a3a2a !important;
-}
-
-/* Gradient CTA buttons — keep as is */
+/* Gradient buttons keep their colors */
 [data-theme="light"] .from-\[\#00E5A0\] {
   --tw-gradient-from: #00e5a0;
 }
@@ -196,7 +180,7 @@ body {
   --tw-gradient-to: #00c2ff;
 }
 
-/* ─── Inputs ─── */
+/* Inputs */
 [data-theme="light"] input,
 [data-theme="light"] textarea {
   background-color: rgba(0, 80, 50, 0.05) !important;
@@ -208,38 +192,54 @@ body {
   color: rgba(0, 80, 50, 0.4) !important;
 }
 
-/* ─── RTL / LTR fonts ─── */
-html[dir="rtl"] body,
-html[dir="rtl"] * {
-  font-family: var(--font-tajawal), sans-serif;
-}
-html[dir="ltr"] body,
-html[dir="ltr"] * {
-  font-family: var(--font-dm-sans), sans-serif;
-}
-
-html[dir="rtl"] .navbar-nav {
-  flex-direction: row-reverse;
-}
-
-/* ─── Accent color in light mode ─── */
-[data-theme="light"] .text-\[\#00E5A0\] {
-  color: #007a4d !important;
-}
-
-/* ─── Section separators ─── */
+/* Section separators */
 [data-theme="light"] section + section {
   border-top: 1px solid rgba(0, 100, 60, 0.08);
 }
-
 [data-theme="light"] section .blur-3xl {
   opacity: 0.4 !important;
 }
 
-[data-theme="light"] #about .text-white\/70 {
-  color: #2a4a3e !important;
+/* ─── Dark zones: the hero and the navbar while it sits over the hero ─── */
+[data-theme="light"] .hero-root,
+[data-theme="light"] .hero-root .bg-\[\#050D0A\] {
+  background-color: #050d0a !important;
+}
+[data-theme="light"] .hero-root .text-\[\#00E5A0\] {
+  color: #00e5a0 !important;
+}
+[data-theme="light"] .nav-on-hero .rounded-2xl.border {
+  background-color: rgb(7 20 15 / 0.9) !important;
+  border-color: rgb(255 255 255 / 0.1) !important;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7) !important;
 }
 
-[data-theme="light"] section + section {
-  border-top: 1px solid rgba(0, 100, 60, 0.08);
+/* Only the current Navbar may be fixed at the top of the page */
+header.fixed:not([data-navbar="v7"]) {
+  display: none !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  background-color: transparent !important;
+}
+
+#newsletter-email,
+#newsletter-email:hover,
+#newsletter-email:focus,
+#newsletter-email:active,
+#newsletter-email:-webkit-autofill,
+#newsletter-email:-webkit-autofill:hover,
+#newsletter-email:-webkit-autofill:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  outline: none !important;
+  transition: background-color 9999s ease-in-out 0s;
 }

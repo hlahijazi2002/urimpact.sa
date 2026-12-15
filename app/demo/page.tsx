@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLang } from "@/context/LangContext";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import emailjs from "@emailjs/browser";
 import { sendGAEvent } from "@next/third-parties/google";
@@ -158,7 +157,6 @@ export default function BookDemoPage() {
 
   return (
     <>
-      <Navbar />
 
       <AnimatePresence>
         {submitted && (

@@ -1,7 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
 import { useLang } from "@/context/LangContext";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 type Bi = { en: string; ar: string };
@@ -23,7 +22,6 @@ export default function LegalLayout({
 
   return (
     <>
-      <Navbar />
       <main
         className="relative bg-[#050D0A] min-h-screen pt-32 pb-24"
         dir={isAr ? "rtl" : "ltr"}

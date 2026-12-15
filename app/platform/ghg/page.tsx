@@ -1,7 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import Navbar from "../../../components/Navbar";
 import Footer from "../../../components/Footer";
 import { useLang } from "../../../context/LangContext";
 import { useTheme } from "../../../context/ThemeContext";
@@ -92,7 +91,6 @@ export default function GHGAccountingPage() {
 
   return (
     <>
-      <Navbar />
       <main
         className="relative bg-[#050D0A] min-h-screen overflow-hidden"
         dir={isAr ? "rtl" : "ltr"}

@@ -1,149 +1,255 @@
 "use client";
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
 import { Icon } from "@/data/icons";
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+type Item =
+  | (typeof content.satelliteComparison.traditional.items)[number]
+  | (typeof content.satelliteComparison.automated.items)[number];
+
+function Cube({ reduce }: { reduce: boolean }) {
+  return (
+    <span className="relative flex h-3 w-3 items-center justify-center">
+      <motion.span
+        aria-hidden="true"
+        className="absolute h-[18px] w-[18px] rounded-[3px] border border-[#0E7A55]/50 dark:border-[#00E5A0]/50"
+        animate={
+          reduce
+            ? undefined
+            : {
+                rotate: [45, 225],
+                scale: [0.9, 1.2, 0.9],
+                opacity: [0.7, 0.2, 0.7],
+              }
+        }
+        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.span
+        aria-hidden="true"
+        className="block h-2.5 w-2.5 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_12px_rgba(0,229,160,0.6)]"
+        animate={reduce ? undefined : { rotate: [45, 135, 225] }}
+        transition={{
+          duration: 3.2,
+          repeat: Infinity,
+          ease: "easeInOut",
+          repeatType: "reverse",
+        }}
+      />
+    </span>
+  );
+}
+
+function RevealHeading({ text, reduce }: { text: string; reduce: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  return (
+    <h2
+      ref={ref}
+      aria-label={text}
+      className="max-w-3xl text-4xl font-medium leading-[1.1] text-[#141414] transition-colors duration-300 dark:text-[#F2FBF7] md:text-5xl lg:text-6xl rtl:leading-[1.3] ltr:tracking-tight"
+    >
+      {text.split(" ").map((word, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="me-[0.25em] inline-block overflow-hidden py-[0.08em] align-bottom"
+        >
+          <motion.span
+            className="inline-block"
+            initial={{ y: reduce ? 0 : "110%" }}
+            animate={inView ? { y: 0 } : undefined}
+            transition={{ duration: 0.8, delay: i * 0.06, ease }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </h2>
+  );
+}
+
+function Row({
+  item,
+  index,
+  reduce,
+  good,
+}: {
+  item: Item;
+  index: number;
+  reduce: boolean;
+  good: boolean;
+}) {
+  const { t } = useLang();
+
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: reduce ? 0 : 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-8%" }}
+      transition={{ duration: 0.5, delay: 0.1 + index * 0.08, ease }}
+      className="flex gap-4 py-5 first:pt-0 last:pb-0"
+    >
+      <span
+        className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl ${
+          good
+            ? "bg-white/15 text-white ring-1 ring-white/25"
+            : "bg-[#0B1F1A]/5 text-[#0B1F1A]/55 dark:bg-white/10 dark:text-white/50"
+        }`}
+      >
+        <Icon name={item.icon} size={22} />
+      </span>
+      <div>
+        <p
+          className={`text-base font-medium leading-snug md:text-lg ${
+            good ? "text-white" : "text-[#141414] dark:text-white"
+          }`}
+        >
+          {t(item.title)}
+        </p>
+        <p
+          className={`mt-1 text-sm leading-relaxed ${
+            good ? "text-white/80" : "text-[#4A4A4A] dark:text-white/55"
+          }`}
+        >
+          {t(item.desc)}
+        </p>
+      </div>
+    </motion.li>
+  );
+}
 
 export default function SatelliteComparison() {
   const { lang, t } = useLang();
   const s = content.satelliteComparison;
   const isAr = lang === "ar";
+  const reduce = !!useReducedMotion();
 
   return (
-    <section className="relative py-10 md:py-14 lg:py-16 overflow-hidden bg-[#030A07]">
-      <div className="absolute inset-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[#00E5A0]/4 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative z-10 container-main">
-        {/* Header */}
+    <div
+      id="comparison"
+      role="region"
+      aria-label={t(s.sectionLabel)}
+      dir={isAr ? "rtl" : "ltr"}
+      className="relative overflow-hidden bg-[#F5F5F3] py-16 transition-colors duration-300 dark:bg-[#07110D] md:py-24 lg:py-28"
+    >
+      <div className="container-main">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className={`text-center mb-16 ${isAr ? "text-right" : ""}`}
+          transition={{ duration: 0.6 }}
+          className="mb-6 flex items-center gap-4"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#00E5A0]/20 bg-[#00E5A0]/5 mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00E5A0]" />
-            <span className="text-[#00E5A0] text-xs font-semibold uppercase tracking-widest">
-              {t(s.sectionLabel)}
-            </span>
-          </div>
-          <h2 className="text-4xl lg:text-5xl font-black text-white">
-            {t(s.headline)}
-          </h2>
+          <Cube reduce={reduce} />
+          <span className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#4A4A4A] dark:text-[#F2FBF7]/60 rtl:font-sans rtl:tracking-normal">
+            {t(s.sectionLabel)}
+          </span>
         </motion.div>
 
-        <div className={`grid lg:grid-cols-2 gap-8`}>
-          {/* Traditional — Red-tinted */}
+        <RevealHeading text={t(s.headline)} reduce={reduce} />
+
+        <div className="relative mt-12 grid gap-5 md:mt-16 lg:grid-cols-2 lg:gap-6">
+          {/* Traditional */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="rounded-2xl border-[1px] border-red-500/15 bg-red-500/3 p-8"
+            initial={{ opacity: 0, y: reduce ? 0 : 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-8%" }}
+            transition={{ duration: 0.7, ease }}
+            className="relative flex flex-col rounded-3xl border border-[#0B1F1A]/10 bg-white p-6 shadow-[0_1px_2px_rgba(11,31,26,0.04)] transition-colors duration-300 dark:border-white/10 dark:bg-[#0E1914] dark:shadow-none md:p-10"
           >
-            <div className={`flex items-center gap-3 mb-8`}>
-              <div className="w-8 h-8 rounded-lg bg-red-500/15 flex items-center justify-center">
+            <div className="mb-8 flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B1F1A]/10 text-[#0B1F1A]/60 dark:bg-white/10 dark:text-white/60"
+              >
                 <svg
                   width="16"
                   height="16"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#f87171"
-                  strokeWidth="2"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
                 >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M15 9l-6 6M9 9l6 6" />
+                  <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
-              </div>
-              <h3 className={`text-white/70 font-bold text-base`}>
+              </span>
+              <h3 className="text-xl font-medium text-[#141414] dark:text-white md:text-2xl">
                 {t(s.traditional.title)}
               </h3>
             </div>
-            <div className="space-y-4">
+
+            <ul className="divide-y divide-[#0B1F1A]/10 dark:divide-white/10">
               {s.traditional.items.map((item, i) => (
-                <motion.div
+                <Row
                   key={i}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className={`flex gap-4 p-4 rounded-xl border-[1px] border-red-500/10 bg-red-500/5`}
-                >
-                  <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center text-xl flex-shrink-0">
-                    <Icon name={item.icon} size={24} />
-                  </div>
-                  <div>
-                    <p className="text-white/70 font-semibold text-sm mb-1">
-                      {t(item.title)}
-                    </p>
-                    <p className="text-white/35 text-xs leading-relaxed">
-                      {t(item.desc)}
-                    </p>
-                  </div>
-                </motion.div>
+                  item={item}
+                  index={i}
+                  reduce={reduce}
+                  good={false}
+                />
               ))}
-            </div>
+            </ul>
           </motion.div>
 
-          {/* Automated — Green-tinted */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="rounded-2xl border-[1px] border-[#00E5A0]/20 bg-[#00E5A0]/3 p-8"
+          {/* VS badge (desktop only) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#F5F5F3] text-xs font-bold tracking-wider text-[#0B1F1A]/70 ring-1 ring-[#0B1F1A]/15 dark:bg-[#07110D] dark:text-white/70 dark:ring-white/20 lg:flex"
           >
-            <div className={`flex items-center gap-3 mb-4`}>
-              <div className="w-8 h-8 rounded-lg bg-[#00E5A0]/15 flex items-center justify-center">
+            VS
+          </div>
+
+          {/* Automated */}
+          <motion.div
+            initial={{ opacity: 0, y: reduce ? 0 : 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-8%" }}
+            transition={{ duration: 0.7, delay: 0.12, ease }}
+            className="relative flex flex-col overflow-hidden rounded-3xl bg-[#0E7A55] p-6 shadow-[0_24px_60px_-30px_rgba(14,122,85,0.6)] md:p-10"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl"
+            />
+
+            <div className="relative mb-4 flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0E7A55]"
+              >
                 <svg
                   width="16"
                   height="16"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#00E5A0"
-                  strokeWidth="2"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
                 >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M8 12l3 3 5-5" />
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
-              </div>
-              <h3 className={`text-white font-bold text-base`}>
+              </span>
+              <h3 className="text-xl font-medium text-white md:text-2xl">
                 {t(s.automated.title)}
               </h3>
             </div>
-            <p className={`text-white/45 text-sm leading-relaxed mb-7`}>
+
+            <p className="relative mb-8 max-w-md text-base leading-relaxed text-white/85">
               {t(s.automated.body)}
             </p>
-            <div className="space-y-4">
-              {s.automated.items.map((item, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 + i * 0.1 }}
-                  className={`flex gap-4 p-4 rounded-xl border-[1px] border-[#00E5A0]/12 bg-[#00E5A0]/5 hover:bg-[#00E5A0]/8 transition-colors `}
-                >
-                  <div className="w-10 h-10 rounded-lg bg-[#00E5A0]/10 flex items-center justify-center text-xl flex-shrink-0">
-                    <Icon name={item.icon} size={24} />
-                  </div>
 
-                  <div>
-                    <p className="text-white font-semibold text-sm mb-1">
-                      {t(item.title)}
-                    </p>
-                    <p className="text-white/40 text-xs leading-relaxed">
-                      {t(item.desc)}
-                    </p>
-                  </div>
-                </motion.div>
+            <ul className="relative divide-y divide-white/15">
+              {s.automated.items.map((item, i) => (
+                <Row key={i} item={item} index={i} reduce={reduce} good />
               ))}
-            </div>
+            </ul>
           </motion.div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

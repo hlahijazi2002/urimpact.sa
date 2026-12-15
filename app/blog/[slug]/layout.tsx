@@ -6,6 +6,9 @@ import { post as post5 } from "../../../content/blog/esg-software-middle-east";
 import { post as post6 } from "../../../content/blog/carbon-footprint-measurement-saudi-arabia";
 import { post as post7 } from "../../../content/blog/ai-tools-esg-reporting-middle-east";
 
+import type { Metadata } from "next";
+import { SITE, OG_IMAGE, getLocale, urlFor, localizedAlternates } from "@/lib/seo";
+
 type BlogPost = {
   slug: string;
   title: { en: string; ar: string };
@@ -24,33 +27,42 @@ type BlogPost = {
 
 const posts: BlogPost[] = [post1, post2, post3, post4, post5, post6, post7];
 
-export async function generateMetadata({
+export function generateMetadata({
   params,
 }: {
   params: { slug: string };
-}) {
+}): Metadata {
   const post = posts.find((p) => p.slug === params.slug);
   if (!post) return {};
 
-  const url = `https://urimpact.sa/blog/${post.slug}`;
-  const urlAr = `https://urimpact.sa/ar/blog/${post.slug}`;
+  const locale = getLocale();
+  const path = `/blog/${post.slug}`;
+  const url = urlFor(path, locale);
+  const title = post.title[locale];
+  const description = post.description[locale];
 
   return {
-    title: post.title.en,
-    description: post.description.en,
-    alternates: {
-      canonical: url,
-      languages: {
-        "en-SA": url,
-        "ar-SA": urlAr,
-      },
-    },
+    title,
+    description,
+    alternates: localizedAlternates(path, locale),
     openGraph: {
-      title: post.title.en,
-      description: post.description.en,
-      url: url,
       type: "article",
+      url,
+      siteName: "URIMPACT",
+      title,
+      description,
+      locale: locale === "ar" ? "ar_SA" : "en_SA",
+      alternateLocale: [locale === "ar" ? "en_SA" : "ar_SA"],
       publishedTime: post.date,
+      modifiedTime: post.date,
+      authors: ["URIMPACT"],
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE.url],
     },
   };
 }
@@ -63,52 +75,67 @@ export default function BlogPostLayout({
   params: { slug: string };
 }) {
   const post = posts.find((p) => p.slug === params.slug);
-
   if (!post) return <>{children}</>;
 
-  const url = `https://urimpact.sa/blog/${post.slug}`;
+  const locale = getLocale();
+  const isAr = locale === "ar";
+  const url = urlFor(`/blog/${post.slug}`, locale);
+  const inLanguage = isAr ? "ar-SA" : "en-SA";
 
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
     "@id": `${url}#article`,
-    headline: post.title.en,
-    description: post.description.en,
+    headline: post.title[locale],
+    description: post.description[locale],
+    image: [`${SITE}${OG_IMAGE.url}`],
     datePublished: post.date,
     dateModified: post.date,
-    inLanguage: "en-SA",
-    url: url,
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": url,
-    },
+    inLanguage,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     author: {
       "@type": "Organization",
-      "@id": "https://urimpact.sa/#organization",
+      "@id": `${SITE}/#organization`,
       name: "URIMPACT",
     },
     publisher: {
       "@type": "Organization",
-      "@id": "https://urimpact.sa/#organization",
+      "@id": `${SITE}/#organization`,
       name: "URIMPACT",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://urimpact.sa/logo.png",
-      },
+      logo: { "@type": "ImageObject", url: `${SITE}/logo.png` },
     },
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: isAr ? "الرئيسية" : "Home",
+        item: urlFor("/", locale),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: isAr ? "المدونة" : "Blog",
+        item: urlFor("/blog", locale),
+      },
+      { "@type": "ListItem", position: 3, name: post.title[locale], item: url },
+    ],
   };
 
   const faqSchema = post.faq
     ? {
         "@context": "https://schema.org",
         "@type": "FAQPage",
+        inLanguage,
         mainEntity: post.faq.map((item) => ({
           "@type": "Question",
-          name: item.question.en,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer.en,
-          },
+          name: item.question[locale],
+          acceptedAnswer: { "@type": "Answer", text: item.answer[locale] },
         })),
       }
     : null;
@@ -118,6 +145,10 @@ export default function BlogPostLayout({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       {faqSchema && (
         <script

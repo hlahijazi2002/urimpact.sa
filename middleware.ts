@@ -4,17 +4,21 @@ import type { NextRequest } from "next/server";
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const isArabic = pathname === "/ar" || pathname.startsWith("/ar/");
+  const locale = isArabic ? "ar" : "en";
+  const cleanPath = isArabic ? pathname.replace(/^\/ar/, "") || "/" : pathname;
 
-  if (isArabic) {
-    const cleanPath = pathname.replace(/^\/ar/, "") || "/";
-    const rewrittenUrl = new URL(cleanPath + search, request.url);
-    const response = NextResponse.rewrite(rewrittenUrl);
-    response.headers.set("x-locale", "ar");
-    return response;
-  }
+  // Forward to server components (headers() reads request headers)
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-locale", locale);
+  requestHeaders.set("x-pathname", cleanPath);
 
-  const response = NextResponse.next();
-  response.headers.set("x-locale", "en");
+  const response = isArabic
+    ? NextResponse.rewrite(new URL(cleanPath + search, request.url), {
+        request: { headers: requestHeaders },
+      })
+    : NextResponse.next({ request: { headers: requestHeaders } });
+
+  response.headers.set("x-locale", locale);
   return response;
 }
 
