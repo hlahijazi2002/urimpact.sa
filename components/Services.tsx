@@ -1,325 +1,294 @@
 "use client";
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
 import { Icon } from "../data/icons";
 import type { IconName } from "../data/icons";
 
-const TAB_ICONS: Record<string, IconName> = {
-  csr: "nbs-module",
-  esg: "esg-module",
-  mrv: "decarb-rec",
+const ease = [0.22, 1, 0.36, 1] as const;
+
+type L = { en: string; ar: string };
+
+const TABS_META: Record<
+  string,
+  { icon: IconName; media: string; pos: string; chips: L[] }
+> = {
+  csr: {
+    icon: "nbs-module",
+    media: "/riyadh-hero-poster.jpg",
+    pos: "center",
+    chips: [
+      { en: "Satellite verified", ar: "موثّق بالأقمار الصناعية" },
+      { en: "GPS-tracked tree counts", ar: "أعداد الأشجار بتتبع GPS" },
+      { en: "Audit ready", ar: "جاهز للتدقيق" },
+    ],
+  },
+  mrv: {
+    icon: "decarb-rec",
+    media: "/dash-dashboard.webp",
+    pos: "top center",
+    chips: [
+      { en: "Verra VCS", ar: "Verra VCS" },
+      { en: "Gold Standard", ar: "Gold Standard" },
+      { en: "Audit ready", ar: "جاهز للتدقيق" },
+    ],
+  },
 };
+
+const ZONES: { icon: IconName; title: L; desc: L }[] = [
+  {
+    icon: "tree",
+    title: { en: "Urban Landscaping", ar: "التشجير والتنسيق الحضري" },
+    desc: {
+      en: "Greening urban spaces to reduce heat and improve air quality.",
+      ar: "تخضير المساحات الحضرية لتقليل الحرارة وتحسين جودة الهواء.",
+    },
+  },
+  {
+    icon: "globe",
+    title: { en: "Biodiversity Restoration", ar: "استعادة التنوع البيولوجي" },
+    desc: {
+      en: "Restoring native habitats to support local ecosystems.",
+      ar: "استعادة الموائل الأصلية لدعم الأنظمة البيئية المحلية.",
+    },
+  },
+  {
+    icon: "decarb-rec",
+    title: { en: "Carbon Sink Enhancement", ar: "تعزيز مصارف الكربون" },
+    desc: {
+      en: "Strengthening natural carbon capture through targeted land initiatives.",
+      ar: "تعزيز الامتصاص الطبيعي للكربون عبر مبادرات أرضية مستهدفة.",
+    },
+  },
+];
+
+const COPY = {
+  cta: { en: "Request a demo", ar: "اطلب عرضاً" },
+};
+
+function Arrow({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      aria-hidden="true"
+      className={`rtl:-scale-x-100 ${className}`}
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function SplitHeading({ text, reduce }: { text: string; reduce: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  return (
+    <h2
+      ref={ref}
+      aria-label={text}
+      className="mx-auto max-w-3xl text-center text-4xl font-bold leading-[1.1] tracking-tight text-[#0B1F1A] dark:text-white md:text-5xl lg:text-6xl rtl:leading-[1.3] rtl:tracking-normal"
+    >
+      {text.split(" ").map((word, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="me-[0.25em] inline-block overflow-hidden py-[0.15em] align-bottom"
+        >
+          <motion.span
+            className="inline-block"
+            initial={{ y: reduce ? 0 : "110%" }}
+            animate={inView ? { y: 0 } : undefined}
+            transition={{ duration: 0.8, delay: i * 0.06, ease }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </h2>
+  );
+}
 
 export default function Services() {
   const { lang, t } = useLang();
-  const s = content.services;
+  const reduce = !!useReducedMotion();
   const isAr = lang === "ar";
-  const [activeTab, setActiveTab] = useState(s.tabs[0].id);
+  const s = content.services;
+  const n = content.nbs;
 
-  const active = s.tabs.find((tab) => tab.id === activeTab) ?? s.tabs[0];
+  // tab الـ ESG محذوف: موجود كموديول بقسم Platform
+  const tabs = s.tabs.filter((tab) => tab.id in TABS_META);
+  const [activeId, setActiveId] = useState(tabs[0].id);
+  const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
+  const meta = TABS_META[active.id];
+
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const step =
+      e.key === "ArrowRight"
+        ? isAr
+          ? -1
+          : 1
+        : e.key === "ArrowLeft"
+          ? isAr
+            ? 1
+            : -1
+          : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    setActiveId(next.id);
+    document.getElementById(`tab-${next.id}`)?.focus();
+  };
 
   return (
     <section
       id="solutions"
-      className="relative py-10 md:py-14 lg:py-16  overflow-hidden bg-[#050D0A]"
       dir={isAr ? "rtl" : "ltr"}
+      className="relative bg-white py-16 dark:bg-[#050D0A] md:py-24 lg:py-28"
     >
-      <div className="absolute inset-0">
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#00E5A0]/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-[#00C2FF]/5 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative z-10 container-main">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className={`mb-14`}
-        >
-          <div
-            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#00E5A0]/20 bg-[#00E5A0]/5 mb-5 ${isAr ? "flex-row-reverse" : ""}`}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00E5A0]" />
-            <span className="text-[#00E5A0] text-xs font-semibold uppercase tracking-widest">
-              {t(s.sectionLabel)}
-            </span>
+      <div className="container-main">
+        <div className="flex flex-col items-center text-center">
+          <div>
+            <SplitHeading
+              key={t(n.headline)}
+              text={t(n.headline)}
+              reduce={reduce}
+            />
           </div>
-          <h2 className="text-4xl lg:text-5xl font-black text-white leading-tight">
-            {t(s.headline)}
-          </h2>
+        </div>
+
+        {/* Tabs */}
+        <div
+          role="tablist"
+          aria-label={t(s.sectionLabel)}
+          className="mx-auto mt-14 flex w-fit rounded-full bg-[#0B1F1A]/5 p-1 dark:bg-white/10"
+        >
+          {tabs.map((tab, i) => {
+            const on = tab.id === active.id;
+            return (
+              <button
+                key={tab.id}
+                id={`tab-${tab.id}`}
+                role="tab"
+                type="button"
+                aria-selected={on}
+                aria-controls={`panel-${tab.id}`}
+                tabIndex={on ? 0 : -1}
+                onClick={() => setActiveId(tab.id)}
+                onKeyDown={(e) => onKey(e, i)}
+                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A878] ${
+                  on
+                    ? "bg-[#00E5A0] text-[#04130D]"
+                    : "text-[#0B1F1A]/60 hover:text-[#0B1F1A] dark:text-white/60 dark:hover:text-white"
+                }`}
+              >
+                <Icon name={TABS_META[tab.id].icon} size={18} />
+                <span>{t(tab.title)}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Panel */}
+        <motion.div
+          key={active.id}
+          id={`panel-${active.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${active.id}`}
+          initial={{ opacity: 0, y: reduce ? 0 : 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease }}
+          className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16"
+        >
+          <div className="flex flex-col justify-center">
+            <h3 className="text-3xl font-bold leading-tight text-[#0B1F1A] dark:text-white lg:text-4xl rtl:leading-[1.35]">
+              {t(active.headline)}
+            </h3>
+            <p className="mt-5 text-base leading-relaxed text-[#0B1F1A]/65 dark:text-white/60 md:text-lg">
+              {t(active.body)}
+            </p>
+            <ul className="mt-8 grid gap-3">
+              {active.features.map((feat, i) => (
+                <li key={i} className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#00E5A0]/20 text-[#0B7A56] dark:text-[#00E5A0]"
+                  >
+                    <svg
+                      width="10"
+                      height="10"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M2 6l3 3 5-5" />
+                    </svg>
+                  </span>
+                  <span className="text-base text-[#0B1F1A]/80 dark:text-white/75">
+                    {t(feat)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="relative min-h-[320px] overflow-hidden rounded-3xl bg-[#0B1F1A] lg:min-h-[460px]">
+            <Image
+              src={meta.media}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              quality={70}
+              className="object-cover"
+              style={{ objectPosition: meta.pos }}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#050D0A]/80 via-transparent to-transparent"
+            />
+            <ul className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 p-5 md:p-6">
+              {meta.chips.map((chip, i) => (
+                <li
+                  key={i}
+                  className="rounded-full bg-black/35 px-3.5 py-1.5 text-xs font-medium text-white ring-1 ring-white/25 backdrop-blur-md"
+                >
+                  {t(chip)}
+                </li>
+              ))}
+            </ul>
+          </div>
         </motion.div>
 
-        {/* Tab bar */}
-        <div className={`flex flex-wrap gap-2 mb-10`}>
-          {s.tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
-                activeTab === tab.id
-                  ? "bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] shadow-[0_0_24px_rgba(0,229,160,0.3)]"
-                  : "border border-white/10 bg-white/3 text-white/50 hover:text-white hover:border-white/20"
-              }`}
+        {/* مجالات NBS: قائمة هادية بدل كروت */}
+        <ul className="mt-16 grid divide-y divide-[#0B1F1A]/10 border-t border-[#0B1F1A]/10 dark:divide-white/10 dark:border-white/10 md:mt-20 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse">
+          {ZONES.map((zone) => (
+            <li
+              key={zone.title.en}
+              className="flex flex-col gap-4 py-8 md:px-8 md:first:ps-0 md:last:pe-0"
             >
-              <Icon
-                name={TAB_ICONS[tab.id]}
-                size={18}
-                color={activeTab === tab.id ? "#050D0A" : "#00E5A0"}
-              />
-              <span>{t(tab.title)}</span>
-            </button>
+              <span className="text-[#0B7A56] dark:text-[#00E5A0]">
+                <Icon name={zone.icon} size={28} />
+              </span>
+              <h3 className="text-xl font-bold text-[#0B1F1A] dark:text-white">
+                {t(zone.title)}
+              </h3>
+              <p className="text-base leading-relaxed text-[#0B1F1A]/65 dark:text-white/60">
+                {t(zone.desc)}
+              </p>
+            </li>
           ))}
-        </div>
-
-        {/* Tab content */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className={`grid lg:grid-cols-2 gap-10 items-start`}>
-              <div>
-                <div className="inline-flex items-center gap-2 mb-4 text-[#00E5A0] text-sm font-semibold">
-                  <Icon name={TAB_ICONS[active.id]} size={24} color="#00E5A0" />
-                  <span className="uppercase tracking-widest">
-                    {t(active.title)}
-                  </span>
-                </div>
-                <h3 className="text-3xl lg:text-4xl font-black text-white mb-5 leading-tight">
-                  {t(active.headline)}
-                </h3>
-                <p className="text-white/50 text-base leading-relaxed mb-8">
-                  {t(active.body)}
-                </p>
-
-                <ul className="space-y-3">
-                  {active.features.map((feat, i) => (
-                    <motion.li
-                      key={i}
-                      initial={{ opacity: 0, x: isAr ? 16 : -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.07 }}
-                      className={`flex items-center gap-3`}
-                    >
-                      <div className="w-5 h-5 rounded-full bg-[#00E5A0]/15 border border-[#00E5A0]/30 flex items-center justify-center flex-shrink-0">
-                        <svg
-                          width="10"
-                          height="10"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                        >
-                          <path
-                            d="M2 6l3 3 5-5"
-                            stroke="#00E5A0"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </div>
-                      <span className="text-white/70 text-sm">{t(feat)}</span>
-                    </motion.li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Right: visual card */}
-              <div className="relative rounded-2xl border border-white/8 bg-[#0A1A14]/60 overflow-hidden p-8">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-[#00E5A0]/40 to-transparent" />
-                {activeTab === "csr" && <CSRMockup isAr={isAr} />}
-                {activeTab === "esg" && <ESGMockup isAr={isAr} />}
-                {activeTab === "mrv" && <MRVMockup isAr={isAr} />}
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+        </ul>
       </div>
     </section>
-  );
-}
-
-function CSRMockup({ isAr }: { isAr: boolean }) {
-  return (
-    <div className={isAr ? "text-right" : ""}>
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-[#00E5A0]/15 border border-[#00E5A0]/25 flex items-center justify-center">
-          <Icon name="nbs-module" size={22} color="#00E5A0" />
-        </div>
-        <div>
-          <p className="text-white text-xs font-bold uppercase tracking-wider">
-            King Khalid University - Green University Project
-          </p>
-          <div className="flex gap-2 mt-1">
-            <span className="text-[10px] bg-[#00E5A0]/15 text-[#00E5A0] px-2 py-0.5 rounded-full font-medium">
-              Verified
-            </span>
-            <span className="text-[10px] bg-[#00E5A0]/15 text-white px-2 py-0.5 rounded-full font-medium">
-              Active
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        {[
-          { val: "Trees Detected", label: "Via Satellite Imagery" },
-          { val: "CO₂ Sequestered", label: "Verified Carbon Removal" },
-          { val: "Area Covered", label: "Monitored Green Zones" },
-        ].map((s, i) => (
-          <div
-            key={i}
-            className="rounded-xl bg-white/3 border border-white/8 p-3 text-center"
-          >
-            <p className="text-[#00E5A0] text-xs font-black leading-tight">
-              {s.val}
-            </p>
-            <p className="text-white/30 text-[10px] mt-0.5">{s.label}</p>
-          </div>
-        ))}
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        {[
-          {
-            icon: "realtime" as IconName,
-            label: "Satellite Verified",
-            color: "#00E5A0",
-          },
-          {
-            icon: "emission-map" as IconName,
-            label: "GPS Tracked",
-            color: "#00E5A0",
-          },
-          {
-            icon: "nbs-module" as IconName,
-            label: "Carbon Sequestered",
-            color: "#00C2FF",
-          },
-          {
-            icon: "transparent" as IconName,
-            label: "Audit Ready",
-            color: "#00E5A0",
-          },
-        ].map((item, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/8 bg-white/3"
-          >
-            <Icon name={item.icon} size={14} color={item.color} />
-            <span className="text-white/60 text-xs">{item.label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ESGMockup({ isAr }: { isAr: boolean }) {
-  const metrics = [
-    { label: "Scope 1", val: "1,240 tCO₂e", color: "#00E5A0" },
-    { label: "Scope 2", val: "890 tCO₂e", color: "#00C2FF" },
-    { label: "Scope 3", val: "3,120 tCO₂e", color: "#7B61FF" },
-  ];
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-5">
-        <p className="text-white/60 text-xs uppercase tracking-wider font-medium">
-          Emissions Dashboard
-        </p>
-        <span className="text-[10px] bg-[#00E5A0]/15 text-[#00E5A0] px-2.5 py-1 rounded-full">
-          Real-time
-        </span>
-      </div>
-      <div className="space-y-3">
-        {metrics.map((m, i) => (
-          <div
-            key={i}
-            className={`flex items-center justify-between p-3 rounded-xl border border-white/8 bg-white/3 ${isAr ? "flex-row-reverse" : ""}`}
-          >
-            <div
-              className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : ""}`}
-            >
-              <div
-                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{ backgroundColor: m.color }}
-              />
-              <span className="text-white/60 text-xs font-medium">
-                {m.label}
-              </span>
-            </div>
-            <span className="text-white text-xs font-black">{m.val}</span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-6 p-3 rounded-xl bg-[#00E5A0]/8 border border-[#00E5A0]/15 flex items-center gap-3">
-        <Icon name="decarb-rec" size={20} color="#00E5A0" />
-        <div>
-          <p className="text-[#00E5A0] text-xs font-bold">
-            GRI & IFRS S1/S2 Compliant
-          </p>
-          <p className="text-white/30 text-[10px]">
-            Report ready for stakeholders
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MRVMockup({ isAr }: { isAr: boolean }) {
-  const standards = ["Verra VCS", "Gold Standard", "Plan Vivo"];
-  return (
-    <div>
-      <p className="text-white/60 text-xs uppercase tracking-wider font-medium mb-5">
-        MRV Compliance Status
-      </p>
-      <div className="space-y-3 mb-6">
-        {standards.map((std, i) => (
-          <div
-            key={i}
-            className={`flex items-center justify-between p-3 rounded-xl border border-white/8 bg-white/3 ${isAr ? "flex-row-reverse" : ""}`}
-          >
-            <div
-              className={`flex items-center gap-2 ${isAr ? "flex-row-reverse" : ""}`}
-            >
-              <div className="w-2 h-2 rounded-full bg-[#00E5A0]" />
-              <span className="text-white/70 text-sm">{std}</span>
-            </div>
-            <span className="text-[10px] bg-[#00E5A0]/15 text-[#00E5A0] px-2 py-0.5 rounded-full font-bold">
-              Aligned
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        {[
-          {
-            icon: "transparent" as IconName,
-            label: "Q3 2026 Report",
-            status: "Generated",
-          },
-          {
-            icon: "benchmark" as IconName,
-            label: "Additionality",
-            status: "Verified",
-          },
-        ].map((item, i) => (
-          <div
-            key={i}
-            className="rounded-xl border border-white/8 bg-white/3 p-3"
-          >
-            <div className="mb-2">
-              <Icon name={item.icon} size={20} color="#00E5A0" />
-            </div>
-            <p className="text-white/60 text-xs mb-0.5">{item.label}</p>
-            <p className="text-[#00E5A0] text-xs font-bold">{item.status}</p>
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }

@@ -178,7 +178,7 @@ export default function SatelliteComparison() {
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </span>
-              <h3 className="text-xl font-medium text-[#141414] dark:text-white md:text-2xl">
+              <h3 className="text-xl font-bold text-[#141414] dark:text-white md:text-2xl">
                 {t(s.traditional.title)}
               </h3>
             </div>
@@ -233,7 +233,7 @@ export default function SatelliteComparison() {
                   <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
               </span>
-              <h3 className="text-xl font-medium text-white md:text-2xl">
+              <h3 className="text-xl font-bold text-white md:text-2xl">
                 {t(s.automated.title)}
               </h3>
             </div>
