@@ -24,7 +24,6 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#050D0A]">
       <Hero />
-      <Problem />
       <GrowthLevers />
       <Platform />
       <Frameworks />
