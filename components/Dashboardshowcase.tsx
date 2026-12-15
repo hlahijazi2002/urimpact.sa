@@ -1,9 +1,22 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type PanInfo,
+} from "framer-motion";
 import { useLang } from "../context/LangContext";
 
+const ease = [0.22, 1, 0.36, 1] as const;
+const AUTOPLAY_MS = 9000;
+
+type L = { en: string; ar: string };
 type TabId =
   | "dashboard"
   | "ghg"
@@ -13,14 +26,17 @@ type TabId =
   | "business"
   | "supply";
 
-interface Tab {
-  id: TabId;
-  label: { en: string; ar: string };
-  desc: { en: string; ar: string };
-  icon: React.ReactNode;
-}
+const svgProps = {
+  width: 14,
+  height: 14,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  "aria-hidden": true,
+} as const;
 
-const tabs: Tab[] = [
+const TABS: { id: TabId; label: L; desc: L; icon: React.ReactNode }[] = [
   {
     id: "dashboard",
     label: { en: "Overview", ar: "نظرة عامة" },
@@ -29,14 +45,7 @@ const tabs: Tab[] = [
       ar: "لوحة ESG والانبعاثات التنفيذية",
     },
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg {...svgProps}>
         <rect x="3" y="3" width="7" height="7" rx="1" />
         <rect x="14" y="3" width="7" height="7" rx="1" />
         <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -52,14 +61,7 @@ const tabs: Tab[] = [
       ar: "تتبع انبعاثات النطاق 1 و2 و3",
     },
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg {...svgProps}>
         <path d="M2 20h20M6 20V10l6-6 6 6v10" />
       </svg>
     ),
@@ -72,14 +74,7 @@ const tabs: Tab[] = [
       ar: "تخطيط إزالة الكربون والمبادرات",
     },
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg {...svgProps}>
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
       </svg>
     ),
@@ -92,14 +87,7 @@ const tabs: Tab[] = [
       ar: "مؤشرات الأداء البيئية والاجتماعية والحوكمة",
     },
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg {...svgProps}>
         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
       </svg>
     ),
@@ -112,14 +100,7 @@ const tabs: Tab[] = [
       ar: "فجوات الامتثال وأولويات التحسين",
     },
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg {...svgProps}>
         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
         <line x1="12" y1="9" x2="12" y2="13" />
         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -134,14 +115,7 @@ const tabs: Tab[] = [
       ar: "مقاييس الأداء الاستراتيجي للاستدامة",
     },
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg {...svgProps}>
         <rect x="2" y="7" width="20" height="14" rx="2" />
         <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
       </svg>
@@ -155,226 +129,357 @@ const tabs: Tab[] = [
       ar: "تتبع استدامة الموردين",
     },
     icon: (
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
+      <svg {...svgProps}>
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       </svg>
     ),
   },
 ];
 
+const UI = {
+  label: { en: "Live Platform", ar: "المنصة الحية" },
+  headline: {
+    en: "Visualize Sustainability in Real Time",
+    ar: "تصوّر الاستدامة في الوقت الفعلي",
+  },
+  body: {
+    en: "Explore URIMPACT's dashboards — from carbon emissions and decarbonization roadmaps to gap analysis and supplier assessments.",
+    ar: "استكشف لوحات تحكم URIMPACT — من تتبع انبعاثات الكربون إلى خطط إزالة الكربون وتقييم الموردين وتحليل الفجوات.",
+  },
+  cta: { en: "Get Full Platform Access", ar: "احجز عرضك التجريبي الآن" },
+  expand: { en: "Tap to view", ar: "اضغط للعرض" },
+  swipe: { en: "Swipe to explore", ar: "اسحب للتنقل" },
+};
+
+function Cube({ reduce }: { reduce: boolean }) {
+  return (
+    <span className="relative flex h-3 w-3 items-center justify-center">
+      <motion.span
+        aria-hidden="true"
+        className="absolute h-[18px] w-[18px] rounded-[3px] border border-[#0E7A55]/50 dark:border-[#2FF0B0]/50"
+        animate={
+          reduce
+            ? undefined
+            : { rotate: [45, 225], scale: [0.9, 1.2, 0.9], opacity: [0.7, 0.2, 0.7] }
+        }
+        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.span
+        aria-hidden="true"
+        className="block h-2.5 w-2.5 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_14px_rgba(0,229,160,0.7)]"
+        animate={reduce ? undefined : { rotate: [45, 135, 225] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut", repeatType: "reverse" }}
+      />
+    </span>
+  );
+}
+
+function RevealHeading({ text, reduce }: { text: string; reduce: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  return (
+    <h2
+      ref={ref}
+      aria-label={text}
+      className="max-w-3xl text-4xl font-medium leading-[1.1] text-[#141414] transition-colors duration-300 dark:text-[#F2FBF7] md:text-5xl lg:text-6xl rtl:leading-[1.3] ltr:tracking-tight"
+    >
+      {text.split(" ").map((word, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="me-[0.25em] inline-block overflow-hidden py-[0.08em] align-bottom"
+        >
+          <motion.span
+            className="inline-block"
+            initial={{ y: reduce ? 0 : "110%" }}
+            animate={inView ? { y: 0 } : undefined}
+            transition={{ duration: 0.8, delay: i * 0.06, ease }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </h2>
+  );
+}
+
 export default function DashboardShowcase() {
   const { lang, t } = useLang();
   const isAr = lang === "ar";
-  const [active, setActive] = useState<TabId>("dashboard");
-  const [isPaused, setIsPaused] = useState(false);
+  const reduce = !!useReducedMotion();
+
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const inView = useInView(sectionRef, { margin: "-20% 0px -20% 0px" });
+
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
-  const activeTab = tabs.find((tb) => tb.id === active) as Tab;
+  const [canHover, setCanHover] = useState(true);
+  const [desktop, setDesktop] = useState(false);
+
+  const total = TABS.length;
+  const tab = TABS[index];
+  const running = autoPlay && !paused && inView && !reduce;
 
   useEffect(() => {
-    if (isPaused || !autoPlay) return;
-    const interval = setInterval(() => {
-      setActive((prev) => {
-        const idx = tabs.findIndex((tb) => tb.id === prev);
-        return tabs[(idx + 1) % tabs.length].id;
-      });
-    }, 9000);
-    return () => clearInterval(interval);
-  }, [isPaused, autoPlay]);
+    setCanHover(window.matchMedia("(hover: hover)").matches);
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setIndex((p) => (p + 1) % total), AUTOPLAY_MS);
+    return () => clearInterval(id);
+  }, [running, total]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const el = tabRefs.current[index];
+    if (!list || !el || list.scrollWidth <= list.clientWidth) return;
+    const left = el.offsetLeft - (list.clientWidth - el.clientWidth) / 2;
+    list.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+  }, [index, reduce]);
+
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ["start 96%", "center 60%"],
+  });
+  const tilt = desktop && !reduce;
+  const rotateX = useTransform(scrollYProgress, [0, 1], [tilt ? 14 : 0, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [tilt ? 0.93 : 1, 1]);
+  const lift = useTransform(scrollYProgress, [0, 1], [tilt ? 48 : 0, 0]);
+
+  const go = (next: number) => {
+    setIndex((next + total) % total);
+    setAutoPlay(false);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const forward = isAr ? "ArrowLeft" : "ArrowRight";
+    const backward = isAr ? "ArrowRight" : "ArrowLeft";
+    let next: number | null = null;
+    if (e.key === forward) next = index + 1;
+    else if (e.key === backward) next = index - 1;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = total - 1;
+    if (next === null) return;
+    e.preventDefault();
+    const target = (next + total) % total;
+    go(target);
+    tabRefs.current[target]?.focus();
+  };
+
+  const onPanEnd = (_: unknown, info: PanInfo) => {
+    if (canHover) return;
+    const { x, y } = info.offset;
+    if (Math.abs(x) < 60 || Math.abs(x) < Math.abs(y) * 1.5) return;
+    const dir = x < 0 ? 1 : -1;
+    go(index + (isAr ? -dir : dir));
+  };
 
   return (
-    <section
+    <div
+      ref={sectionRef}
       id="showcase"
-      className="relative py-10 md:py-14 lg:py-16 overflow-hidden bg-[#030A07]"
+      role="region"
+      aria-label={t(UI.label)}
+      dir={isAr ? "rtl" : "ltr"}
+      className="relative overflow-hidden bg-[#F5F5F3] py-16 transition-colors duration-300 dark:bg-[#07140F] md:py-24 lg:py-28"
     >
-      {/* Background effects */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[#00E5A0]/4 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#00C2FF]/4 rounded-full blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,229,160,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,1) 1px, transparent 1px)`,
-            backgroundSize: "50px 50px",
-          }}
-        />
-      </div>
+      {/* Decorative background: dark mode only */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 hidden opacity-[0.03] dark:block"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(0,229,160,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,1) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+        }}
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={reduce ? undefined : { x: [0, 60, 0], y: [0, 30, 0] }}
+        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute start-[10%] top-[18%] hidden h-[420px] w-[420px] rounded-full bg-[#00E5A0]/10 blur-3xl dark:block"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={reduce ? undefined : { x: [0, -60, 0], y: [0, -30, 0] }}
+        transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-[8%] end-[8%] hidden h-[400px] w-[400px] rounded-full bg-[#00C2FF]/10 blur-3xl dark:block"
+      />
 
-      <div className="relative z-10 container-main">
-        {/* Header */}
+      <div className="container-main relative">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className={`mb-12 ${isAr ? "text-right" : ""}`}
+          className="mb-6 flex items-center gap-4"
         >
+          <Cube reduce={reduce} />
+          <span className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#4A4A4A] dark:text-[#F2FBF7]/70 rtl:font-sans rtl:tracking-normal">
+            {t(UI.label)}
+          </span>
+        </motion.div>
+
+        <RevealHeading text={t(UI.headline)} reduce={reduce} />
+
+        <motion.p
+          initial={{ opacity: 0, y: reduce ? 0 : 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.2, ease }}
+          className="mt-6 max-w-2xl text-lg leading-relaxed text-[#4A4A4A] dark:text-[#F2FBF7]/65"
+        >
+          {t(UI.body)}
+        </motion.p>
+
+        <div className="mt-10 md:mt-14">
           <div
-            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#00E5A0]/20 bg-[#00E5A0]/5 mb-5 ${
-              isAr ? "flex-row-reverse" : ""
-            }`}
+            ref={listRef}
+            role="tablist"
+            aria-label={t(UI.label)}
+            onKeyDown={onKeyDown}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocusCapture={() => setPaused(true)}
+            onBlurCapture={() => setPaused(false)}
+            className="-mx-[clamp(1.5rem,4vw,5rem)] flex snap-x gap-2 overflow-x-auto px-[clamp(1.5rem,4vw,5rem)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-lg:[mask-image:linear-gradient(90deg,transparent,#000_20px,#000_calc(100%-20px),transparent)] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00E5A0] animate-pulse" />
-            <span className="text-[#00E5A0] text-xs font-semibold uppercase tracking-widest">
-              {isAr ? "المنصة الحية" : "Live Platform"}
-            </span>
+            {TABS.map((tb, i) => {
+              const on = i === index;
+              return (
+                <button
+                  key={tb.id}
+                  ref={(el) => {
+                    tabRefs.current[i] = el;
+                  }}
+                  id={`dash-tab-${tb.id}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={on}
+                  aria-controls="dash-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => go(i)}
+                  className={`relative flex flex-shrink-0 snap-center items-center gap-2 overflow-hidden rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A878] dark:focus-visible:ring-[#2FF0B0] ${
+                    on
+                      ? "bg-[#00E5A0] text-[#04130D] shadow-[0_6px_18px_-6px_rgba(0,168,120,0.5)] dark:shadow-[0_0_24px_rgba(0,229,160,0.35)]"
+                      : "bg-white text-[#0B1F1A]/70 ring-1 ring-[#0B1F1A]/10 hover:bg-[#0B1F1A]/5 hover:text-[#0B1F1A] dark:bg-[#F2FBF7]/10 dark:text-[#F2FBF7]/70 dark:ring-[#F2FBF7]/15 dark:hover:bg-[#F2FBF7]/15 dark:hover:text-[#F2FBF7]"
+                  }`}
+                >
+                  {tb.icon}
+                  <span>{t(tb.label)}</span>
+                  {on && running && (
+                    <motion.span
+                      key={index}
+                      aria-hidden="true"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: AUTOPLAY_MS / 1000, ease: "linear" }}
+                      style={{ transformOrigin: isAr ? "100% 50%" : "0% 50%" }}
+                      className="absolute inset-x-0 bottom-0 h-[3px] bg-[#04130D]/35"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <h2 className="text-4xl lg:text-5xl font-black text-white leading-tight mb-4">
-            {isAr
-              ? "تصوّر الاستدامة في الوقت الفعلي"
-              : "Visualize Sustainability in Real Time"}
-          </h2>
-
           <p
-            className={`text-white/45 text-lg max-w-2xl ${
-              isAr ? "mr-0 ml-auto" : ""
-            }`}
+            aria-live="polite"
+            className="mt-4 min-h-[1.5rem] text-sm text-[#4A4A4A] dark:text-[#F2FBF7]/55"
           >
-            {isAr
-              ? "استكشف لوحات تحكم URIMPACT — من تتبع انبعاثات الكربون إلى خطط إزالة الكربون وتقييم الموردين وتحليل الفجوات."
-              : "Explore URIMPACT's dashboards — from carbon emissions and decarbonization roadmaps to gap analysis and supplier assessments."}
+            {t(tab.desc)}
+            {!canHover && (
+              <span className="ms-3 text-xs text-[#4A4A4A]/70 dark:text-[#F2FBF7]/40 lg:hidden">
+                · {t(UI.swipe)}
+              </span>
+            )}
           </p>
-        </motion.div>
+        </div>
 
-        {/* Tab bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex flex-wrap gap-2 mb-3"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setActive(tab.id);
-                setAutoPlay(false);
-              }}
-              className={`relative overflow-hidden flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all duration-300 ${
-                active === tab.id
-                  ? "bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] shadow-[0_0_20px_rgba(0,229,160,0.3)]"
-                  : "border border-white/10 bg-white/[0.03] text-white/50 hover:text-white hover:border-white/25"
-              }`}
-            >
-              {tab.icon}
-              <span>{t(tab.label)}</span>
-              {active === tab.id && !isPaused && autoPlay && (
-                <motion.span
-                  key={active}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 9, ease: "linear" }}
-                  style={{ transformOrigin: isAr ? "right" : "left" }}
-                  className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#050D0A]/30"
-                />
-              )}
-            </button>
-          ))}
-        </motion.div>
-
-        {/* Active tab description */}
-        <p className="text-white/35 text-sm mb-5 transition-all duration-300">
-          {t(activeTab.desc)}
-        </p>
-
-        {/* Screenshot window */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="relative rounded-2xl overflow-hidden border border-white/10 shadow-[0_0_80px_rgba(0,229,160,0.08)]"
-        >
-          {/* Browser chrome */}
-          <div
-            className={`flex items-center gap-3 px-5 py-3 bg-[#0D1F18] border-b border-white/[0.08] ${
-              isAr ? "flex-row-reverse" : ""
-            }`}
+        <div ref={frameRef} className="mt-6" style={{ perspective: 1400 }}>
+          <motion.div
+            style={{ rotateX, scale, y: lift, transformOrigin: "50% 100%" }}
+            className="relative overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_-30px_rgba(11,31,26,0.35)] ring-1 ring-[#0B1F1A]/10 transition-colors duration-300 dark:bg-[#0D1F18] dark:shadow-[0_40px_120px_-30px_rgba(0,229,160,0.25)] dark:ring-[#F2FBF7]/15"
           >
-            <div className={`flex gap-1.5 ${isAr ? "flex-row-reverse" : ""}`}>
-              <div className="w-3 h-3 rounded-full bg-[#FF5F57]" />
-              <div className="w-3 h-3 rounded-full bg-[#FEBC2E]" />
-              <div className="w-3 h-3 rounded-full bg-[#28C840]" />
-            </div>
-
-            <div className="flex-1 flex justify-center">
-              <div className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white/5 border border-white/[0.08] text-white/30 text-xs max-w-xs w-full justify-center">
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
+            <div className="flex items-center gap-3 border-b border-[#0B1F1A]/10 bg-[#EDF1EF] px-4 py-3 transition-colors duration-300 dark:border-[#F2FBF7]/10 dark:bg-[#0D1F18] md:px-5">
+              <div className="flex gap-1.5" aria-hidden="true">
+                <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
+                <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+                <span className="h-3 w-3 rounded-full bg-[#28C840]" />
+              </div>
+              <div className="flex flex-1 justify-center">
+                <div
+                  dir="ltr"
+                  className="flex w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-white px-4 py-1.5 text-xs text-[#0B1F1A]/55 ring-1 ring-[#0B1F1A]/10 dark:bg-[#F2FBF7]/5 dark:text-[#F2FBF7]/45 dark:ring-[#F2FBF7]/10"
                 >
-                  <rect x="3" y="11" width="18" height="11" rx="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-                app.urimpact.sa/{active}
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  app.urimpact.sa/{tab.id}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#00A878] dark:bg-[#2FF0B0]" />
+                <span className="text-[10px] font-bold tracking-widest text-[#0E7A55] dark:text-[#2FF0B0]">
+                  LIVE
+                </span>
               </div>
             </div>
 
-            <div
-              className={`flex items-center gap-1.5 ${
-                isAr ? "flex-row-reverse" : ""
-              }`}
+            <motion.div
+              id="dash-panel"
+              role="tabpanel"
+              aria-labelledby={`dash-tab-${tab.id}`}
+              onPanEnd={onPanEnd}
+              style={{ touchAction: "pan-y" }}
+              className="relative h-[300px] overflow-hidden bg-[#F5F8F7] sm:h-[430px] lg:h-[580px]"
             >
-              <span className="w-2 h-2 rounded-full bg-[#00E5A0] animate-pulse" />
-              <span className="text-[#00E5A0] text-[10px] font-bold tracking-widest">
-                LIVE
-              </span>
-            </div>
-          </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab.id}
+                  initial={{ opacity: 0, y: reduce ? 0 : 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: reduce ? 0 : -10 }}
+                  transition={{ duration: 0.35, ease }}
+                  className="absolute inset-0"
+                >
+                  <Image
+                    src={`/dash-${tab.id}.webp`}
+                    alt={`URIMPACT ${tab.label.en} dashboard`}
+                    fill
+                    className="object-cover object-top"
+                    priority={tab.id === "dashboard"}
+                    sizes="(max-width: 1280px) 100vw, 1200px"
+                  />
+                </motion.div>
+              </AnimatePresence>
 
-          {/* Screenshot area */}
-          <div className="relative bg-[#F5F8F7] overflow-hidden h-[560px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={active}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={`/dash-${active}.webp`}
-                  alt={`URIMPACT ${t(activeTab.label)} dashboard`}
-                  fill
-                  className="object-cover object-top"
-                  priority={active === "dashboard"}
-                  sizes="(max-width: 1280px) 100vw, 1200px"
-                />
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Mobile tap-to-expand — hidden on md+ */}
-            <a
-              href={`/dash-${active}.webp`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="absolute inset-0 z-10 flex md:hidden items-start justify-end p-4"
-              aria-label={
-                isAr ? "اضغط لعرض الصورة كاملة" : "Tap to view full image"
-              }
-            >
-              {/* Subtle corner gradient — top right now */}
-              <div className="absolute top-0 right-0 w-36 h-28 bg-gradient-to-bl from-black/25 to-transparent pointer-events-none" />
-              {/* Hint badge */}
-              <div
-                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/40 backdrop-blur-sm border border-white/15 text-white/75 text-[11px] font-medium ${
-                  isAr ? "flex-row-reverse" : ""
-                }`}
+              <a
+                href={`/dash-${tab.id}.webp`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t(UI.expand)}
+                className="absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-lg bg-black/45 px-3 py-1.5 text-[11px] font-medium text-[#F2FBF7]/85 ring-1 ring-[#F2FBF7]/20 backdrop-blur-sm md:hidden"
               >
                 <svg
                   width="11"
@@ -383,39 +488,44 @@ export default function DashboardShowcase() {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.5"
+                  aria-hidden="true"
                 >
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
                 </svg>
-                {isAr ? "اضغط للعرض" : "Tap to view"}
-              </div>
-            </a>
-
-            {/* Bottom fade */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#030A07]/80 to-transparent pointer-events-none z-10" />
-
-            {/* CTA button */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20">
-              <a
-                href="/demo"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] font-bold text-sm shadow-[0_4px_24px_rgba(0,229,160,0.4)] hover:shadow-[0_4px_32px_rgba(0,229,160,0.6)] transition-shadow"
-              >
-                {isAr ? "احجز عرضك التجريبي الآن" : "Get Full Platform Access"}
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  className={isAr ? "rotate-180" : ""}
-                >
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
+                {t(UI.expand)}
               </a>
-            </div>
-          </div>
-        </motion.div>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-white/85 to-transparent dark:from-[#07140F]/85"
+              />
+
+              <div className="absolute inset-x-0 bottom-5 z-20 flex justify-center">
+                <Link
+                  href="/demo"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#00E5A0] py-2 pe-2 ps-5 text-sm font-bold text-[#04130D] shadow-[0_8px_30px_-6px_rgba(0,229,160,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#33F0B5]"
+                >
+                  {t(UI.cta)}
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#04130D] text-[#00E5A0] transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      aria-hidden="true"
+                      className="rtl:-scale-x-100"
+                    >
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

@@ -1,422 +1,506 @@
 "use client";
-import { useRef, useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { useLang } from "../context/LangContext";
-import { useTheme } from "../context/ThemeContext";
-import { content } from "../data/content";
+import { useRef, useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import Image from "next/image";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
+import { useLang } from "../context/LangContext";
+import { content } from "../data/content";
 
-function ParticleNetwork({ isDark }: { isDark: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+const COPY = {
+  headline: {
+    en: "Net Zero, engineered for Saudi Arabia.",
+    ar: "الحياد الصفري، صُمّم للمملكة.",
+  },
+  cta: { en: "Talk to our experts", ar: "تحدّث مع خبرائنا" },
+  trusted: {
+    en: "Trusted by leading institutions across Saudi Arabia",
+    ar: "موثوق من مؤسسات رائدة في المملكة",
+  },
+};
+
+const VIDEOS = [
+  {
+    desktop: "/hero.mp4",
+    mobile: "/hero-mobile.mp4",
+    poster: "/hero-poster.jpg",
+  },
+  {
+    desktop: "/office-hero.mp4",
+    mobile: "/office-hero-mobile.mp4",
+    poster: "/office-hero-poster.jpg",
+  },
+  {
+    desktop: "/riyadh-hero.mp4",
+    mobile: "/riyadh-hero-mobile.mp4",
+    poster: "/riyadh-hero-poster.jpg",
+  },
+  {
+    desktop: "/earth-hero.mp4",
+    mobile: "/earth-hero-mobile.mp4",
+    poster: "/earth-hero-poster.jpg",
+  },
+  {
+    desktop: "/hero-5.mp4",
+    mobile: "/hero-5-mobile.mp4",
+    poster: "/hero-5-poster.jpg",
+  },
+];
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 u_res; uniform float u_time; uniform vec2 u_mouse;
+
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm(vec2 p){
+  float v = 0.0, a = 0.5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 5; i++){ v += a * noise(p); p = m * p; a *= 0.5; }
+  return v;
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_res;
+  vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y * 1.7 + u_mouse * 0.12;
+  float t = u_time;
+  vec2 q = vec2(fbm(p + t * 0.15), fbm(p + vec2(5.2, 1.3) - t * 0.12));
+  vec2 r = vec2(fbm(p + 3.0 * q + vec2(1.7, 9.2) + 0.25 * t), fbm(p + 3.0 * q + vec2(8.3, 2.8) + 0.2 * t));
+  float f = fbm(p + 3.0 * r);
+
+  vec3 deep = vec3(0.020, 0.150, 0.130);
+  vec3 teal = vec3(0.000, 0.470, 0.400);
+  vec3 mint = vec3(0.100, 1.000, 0.720);
+  vec3 cyan = vec3(0.080, 0.820, 1.000);
+
+  vec3 col = mix(deep, teal, smoothstep(0.2, 0.7, f));
+  float glow = smoothstep(0.55, 0.95, f * f * 2.0 + q.y * 0.25);
+  col = mix(col, mix(mint, cyan, clamp(r.x * 1.4, 0.0, 1.0)), glow * 0.8);
+
+  float line = smoothstep(0.46, 0.5, abs(fract(f * 10.0) - 0.5));
+  col += mint * line * 0.16;
+
+  float vig = smoothstep(1.25, 0.2, length(uv - 0.5));
+  col *= 0.62 + 0.7 * vig;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+function ShaderBackdrop({ reduce }: { reduce: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const canvas = ref.current;
+    const parent = canvas?.parentElement;
+    if (!canvas || !parent) return;
 
-    let width = (canvas.width = canvas.offsetWidth);
-    let height = (canvas.height = canvas.offsetHeight);
-    let mouse = { x: -1000, y: -1000 };
-
-    const COUNT = 55;
-    const cols = Math.ceil(Math.sqrt((COUNT * width) / height));
-    const rows = Math.ceil(COUNT / cols);
-    const cellW = width / cols;
-    const cellH = height / rows;
-
-    const particles = Array.from({ length: COUNT }, (_, i) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      return {
-        x: col * cellW + cellW / 2 + (Math.random() - 0.5) * cellW * 0.8,
-        y: row * cellH + cellH / 2 + (Math.random() - 0.5) * cellH * 0.8,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-      };
+    const gl = canvas.getContext("webgl", {
+      antialias: false,
+      alpha: false,
+      powerPreference: "low-power",
     });
+    if (!gl) return;
 
-    function onResize() {
-      width = canvas!.width = canvas!.offsetWidth;
-      height = canvas!.height = canvas!.offsetHeight;
-    }
-    function onMove(e: MouseEvent) {
-      const rect = canvas!.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-    }
-    function onLeave() {
-      mouse.x = -1000;
-      mouse.y = -1000;
-    }
+    const compile = (type: number, src: string) => {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      return shader;
+    };
 
-    window.addEventListener("resize", onResize);
-    window.addEventListener("mousemove", onMove);
-    document.addEventListener("mouseleave", onLeave);
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
 
-    let raf: number;
-    function tick() {
-      ctx!.clearRect(0, 0, width, height);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW,
+    );
+    const loc = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    const uTime = gl.getUniformLocation(prog, "u_time");
+    const uMouse = gl.getUniformLocation(prog, "u_mouse");
 
-        const dx = p.x - mouse.x;
-        const dy = p.y - mouse.y;
-        const distToMouse = Math.sqrt(dx * dx + dy * dy);
-        if (distToMouse < 120) {
-          p.x += dx * 0.01;
-          p.y += dy * 0.01;
-        }
+    let time = 8;
+    let last = performance.now();
+    let raf = 0;
+    let visible = true;
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+    const resize = () => {
+      const scale = parent.offsetWidth < 768 ? 0.42 : 0.6;
+      canvas.width = Math.max(2, Math.floor(parent.offsetWidth * scale));
+      canvas.height = Math.max(2, Math.floor(parent.offsetHeight * scale));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+
+    const draw = () => {
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, time);
+      gl.uniform2f(uMouse, mouse.x, mouse.y);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const loop = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (visible) {
+        time += dt * 0.35;
+        mouse.x += (mouse.tx - mouse.x) * 0.04;
+        mouse.y += (mouse.ty - mouse.y) * 0.04;
+        draw();
       }
+      raf = requestAnimationFrame(loop);
+    };
 
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const a = particles[i];
-          const b = particles[j];
-          const dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if (dist < 170) {
-            const base = isDark ? "0,229,160" : "5,120,80";
-            ctx!.strokeStyle = `rgba(${base},${(isDark ? 0.2 : 0.35) * (1 - dist / 170)})`;
-            ctx!.lineWidth = 1.2;
-            ctx!.beginPath();
-            ctx!.moveTo(a.x, a.y);
-            ctx!.lineTo(b.x, b.y);
-            ctx!.stroke();
-          }
-        }
-        ctx!.fillStyle = isDark ? "rgba(0,229,160,0.5)" : "rgba(5,120,80,0.6)";
-        ctx!.beginPath();
-        ctx!.arc(particles[i].x, particles[i].y, 1.6, 0, Math.PI * 2);
-        ctx!.fill();
-      }
+    resize();
+    draw();
+    if (!reduce) raf = requestAnimationFrame(loop);
 
-      raf = requestAnimationFrame(tick);
-    }
-    tick();
+    const ro = new ResizeObserver(() => {
+      resize();
+      draw();
+    });
+    ro.observe(parent);
+
+    const io = new IntersectionObserver(
+      ([entry]) => (visible = entry.isIntersecting),
+    );
+    io.observe(canvas);
+
+    const onMove = (e: PointerEvent) => {
+      mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.ty = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("mousemove", onMove);
-      document.removeEventListener("mouseleave", onLeave);
+      ro.disconnect();
+      io.disconnect();
+      window.removeEventListener("pointermove", onMove);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [isDark]);
+  }, [reduce]);
 
   return (
     <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full"
-      style={{ pointerEvents: "auto" }}
+      ref={ref}
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full"
     />
   );
 }
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
-});
+function VideoStage({
+  index,
+  mobile,
+  onNext,
+}: {
+  index: number;
+  mobile: boolean;
+  onNext: () => void;
+}) {
+  const errors = useRef(0);
+  const single = VIDEOS.length === 1;
+  const upcoming = (index + 1) % VIDEOS.length;
+  const pick = (i: number) => (mobile ? VIDEOS[i].mobile : VIDEOS[i].desktop);
 
-function DashboardMockup({ isAr }: { isAr: boolean }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.9, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="relative w-full max-w-lg mx-auto"
-      dir="ltr"
-    >
-      {/* Glow */}
-      <div className="absolute -inset-8 bg-gradient-to-br from-[#00E5A0]/20 via-transparent to-[#00C2FF]/20 rounded-3xl blur-2xl" />
-
-      {/* Card */}
-      <div className="relative bg-[#0A1A14]/90 backdrop-blur-xl border border-[#00E5A0]/20 rounded-2xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.5)]">
-        {/* Chrome bar */}
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-[#0D2018]">
-          <div className="flex gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-red-500/60" />
-            <span className="w-3 h-3 rounded-full bg-yellow-500/60" />
-            <span className="w-3 h-3 rounded-full bg-[#00E5A0]/60" />
-          </div>
-          <span className="text-white/30 text-xs font-mono ml-2">
-            app.urimpact.sa
-          </span>
-          <span className="ml-auto flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00E5A0] animate-pulse" />
-            <span className="text-[#00E5A0] text-[10px] font-bold">LIVE</span>
-          </span>
-        </div>
-
-        <div>
-          <Image
-            src={isAr ? "/dash-hero-ar.png" : "/dash-hero.webp"}
-            alt={isAr ? "لوحة تحكم الاستدامة" : "dashboard"}
-            width={550}
-            height={600}
-            sizes="(max-width: 768px) 100vw, 550px"
-          />
-        </div>
-      </div>
-
-      {/* Floating left */}
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 1.5, duration: 0.5 }}
-        className="absolute -left-8 top-1/4 bg-[#0D2018] border border-[#00E5A0]/30 rounded-xl px-3 py-2 shadow-xl"
-      >
-        <div className="text-[#00E5A0] text-xs font-semibold">↓ CO₂</div>
-        <div className="text-white text-sm font-bold">
-          45K {isAr ? "طن" : "tons"}
-        </div>
-      </motion.div>
-
-      {/* Floating right */}
-      <motion.div
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 1.7, duration: 0.5 }}
-        className="absolute -right-6 bottom-1/4 bg-[#0D2018] border border-[#00C2FF]/30 rounded-xl px-3 py-2 shadow-xl"
-      >
-        <div className="text-[#00C2FF] text-xs font-semibold">IFRS S2</div>
-        <div className="text-white text-xs">{isAr ? "جاهز ✓" : "Ready ✓"}</div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function AnimatedStat({ value, label }: { value: string; label: string }) {
-  const match = value.match(/(\d+)(?:–(\d+))?%/);
-  const [display, setDisplay] = useState(value);
-  const [started, setStarted] = useState(false);
-
-  const start = () => {
-    if (started || !match) return;
-    setStarted(true);
-    setDisplay(match[2] ? "0–0%" : "0%");
-    const end1 = parseInt(match[1]);
-    const end2 = match[2] ? parseInt(match[2]) : null;
-    const duration = 1200;
-    const startTime = performance.now();
-
-    function tick(now: number) {
-      const progress = Math.min((now - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const cur1 = Math.round(end1 * eased);
-      setDisplay(
-        end2 !== null ? `${cur1}–${Math.round(end2 * eased)}%` : `${cur1}%`,
-      );
-      if (progress < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+  const handleError = () => {
+    errors.current += 1;
+    if (errors.current < VIDEOS.length) onNext();
   };
 
   return (
-    <motion.div
-      onViewportEnter={start}
-      viewport={{ once: true, margin: "-50px" }}
-      className="space-y-1"
+    <>
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${VIDEOS[index].poster})` }}
+      />
+      <AnimatePresence>
+        <motion.video
+          key={index}
+          src={pick(index)}
+          poster={VIDEOS[index].poster}
+          autoPlay
+          muted
+          playsInline
+          loop={single}
+          preload="auto"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.2, ease: "easeInOut" }}
+          onEnded={onNext}
+          onError={handleError}
+          onLoadedData={() => (errors.current = 0)}
+          className="absolute inset-0 h-full w-full object-cover saturate-[0.85]"
+        />
+      </AnimatePresence>
+      {!single && (
+        <video
+          key={`next-${upcoming}`}
+          src={pick(upcoming)}
+          preload="auto"
+          muted
+          playsInline
+          aria-hidden="true"
+          style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
+        />
+      )}
+      <div className="absolute inset-0 bg-[#04352F]/60 mix-blend-multiply" />
+      <div className="absolute inset-0 bg-[#050D0A]/35" />
+    </>
+  );
+}
+
+function Headline({
+  text,
+  reduce,
+  isAr,
+}: {
+  text: string;
+  reduce: boolean;
+  isAr: boolean;
+}) {
+  return (
+    <h1
+      aria-label={text}
+      className={`mx-auto max-w-4xl text-center font-black !text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] ${
+        isAr
+          ? "text-[clamp(2rem,4.6vw,3.8rem)] leading-[1.3]"
+          : "text-[clamp(2.1rem,5vw,4.2rem)] leading-[1.06] tracking-tight"
+      }`}
     >
-      <div className="text-3xl font-black text-[#00E5A0]">{display}</div>
-      <div className="text-white/40 text-xs">{label}</div>
+      {text.split(" ").map((word, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="mx-[0.13em] inline-block overflow-hidden py-[0.1em] align-bottom"
+        >
+          <motion.span
+            initial={{ y: reduce ? 0 : "115%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 1, delay: 0.3 + i * 0.09, ease }}
+            className="inline-block"
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </h1>
+  );
+}
+
+function Arrow({ className }: { className: string }) {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function CTA({ label, reduce }: { label: string; reduce: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.2 });
+  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.2 });
+
+  useEffect(() => {
+    if (reduce) return;
+    const radius = 130;
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !box.current) return;
+      const r = box.current.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < radius) {
+        const pull = (1 - dist / radius) * 0.35;
+        x.set(dx * pull);
+        y.set(dy * pull);
+      } else {
+        x.set(0);
+        y.set(0);
+      }
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [reduce, x, y]);
+
+  return (
+    <motion.div ref={box} style={{ x: sx, y: sy }} className="inline-block">
+      <Link
+        href="/demo"
+        className="group relative inline-flex items-center gap-2.5 rounded-full bg-[#00E5A0] py-2.5 pe-2.5 ps-6 text-sm font-bold !text-[#04130D] shadow-[0_8px_30px_-6px_rgba(0,229,160,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#33F0B5] hover:shadow-[0_12px_40px_-4px_rgba(0,229,160,0.85)]"
+      >
+        <span>{label}</span>
+        <span className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#04130D] text-[#00E5A0]">
+          <Arrow className="absolute transition-transform duration-300 ease-out group-hover:translate-x-7 rtl:-scale-x-100 rtl:group-hover:-translate-x-7" />
+          <Arrow className="absolute -translate-x-7 transition-transform duration-300 ease-out group-hover:translate-x-0 rtl:-scale-x-100 rtl:translate-x-7 rtl:group-hover:translate-x-0" />
+        </span>
+      </Link>
     </motion.div>
   );
 }
 
-function TiltCard({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState({});
-
-  function handleMove(e: React.MouseEvent<HTMLDivElement>) {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rotateY = ((x - centerX) / centerX) * 6;
-    const rotateX = -((y - centerY) / centerY) * 6;
-    setStyle({
-      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`,
-    });
-  }
-
-  function handleLeave() {
-    setStyle({
-      transform: "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)",
-    });
-  }
-
-  return (
-    <div
-      ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      style={{
-        ...style,
-        transition: "transform 0.2s ease-out",
-        transformStyle: "preserve-3d",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function MagneticButton({ href, label }: { href: string; label: string }) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const [style, setStyle] = useState({});
-
-  useEffect(() => {
-    const RADIUS = 120;
-
-    function handleMove(e: MouseEvent) {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const dx = e.clientX - centerX;
-      const dy = e.clientY - centerY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist < RADIUS) {
-        const pull = (1 - dist / RADIUS) * 0.35;
-        setStyle({
-          transform: `translate(${dx * pull}px, ${dy * pull}px)`,
-        });
-      } else {
-        setStyle({ transform: "translate(0px, 0px)" });
-      }
-    }
-
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
-  }, []);
-
-  return (
-    <a
-      ref={ref}
-      href={href}
-      style={{
-        ...style,
-        transition: "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
-      }}
-      className="group px-8 py-4 rounded-xl bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] font-bold text-base hover:shadow-[0_0_40px_rgba(0,229,160,0.4)] transition-shadow duration-300 inline-flex items-center gap-2"
-    >
-      {label}
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        className="transition-transform duration-300 group-hover:translate-x-1"
-      >
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
-    </a>
-  );
-}
 export default function Hero() {
   const { lang, t } = useLang();
-  const { theme } = useTheme();
-  const h = content.hero;
   const isAr = lang === "ar";
-  const isDark = theme === "dark";
+  const reduce = !!useReducedMotion();
+
+  const [index, setIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const next = useCallback(() => setIndex((i) => (i + 1) % VIDEOS.length), []);
+
+  useEffect(() => {
+    setMobile(window.matchMedia("(max-width: 767px)").matches);
+    setMounted(true);
+  }, []);
+
+  const items = content.partners.items;
+  const partners = [...items, ...items, ...items];
+
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.18]);
+  const bgY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    ["0%", reduce ? "0%" : "12%"],
+  );
+  const dim = useTransform(scrollYProgress, [0, 0.8], [0, 0.65]);
+  const textY = useTransform(scrollYProgress, [0, 0.6], [0, reduce ? 0 : -90]);
+  const textOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.5],
+    [1, reduce ? 1 : 0],
+  );
 
   return (
     <section
-      className="relative  flex items-center overflow-hidden pt-10 lg:pt-12"
+      ref={ref}
       dir={isAr ? "rtl" : "ltr"}
+      className="hero-root relative flex min-h-[640px] flex-col overflow-hidden bg-[#050D0A] [min-height:max(640px,100svh)]"
     >
-      {/* Background */}
-      <div className="absolute inset-0 bg-[#050D0A]">
-        <ParticleNetwork isDark={isDark} />
-        <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#00E5A0]/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#00C2FF]/5 rounded-full blur-3xl" />
-      </div>
+      <motion.div
+        style={{ scale: bgScale, y: bgY }}
+        className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_30%,#0F6B5C_0%,#0A3A3A_55%,#061A1C_100%)]"
+        aria-hidden="true"
+      >
+        <ShaderBackdrop reduce={reduce} />
+        {mounted && !reduce && (
+          <VideoStage index={index} mobile={mobile} onNext={next} />
+        )}
+      </motion.div>
 
-      <div className="relative z-10 container-main py-14 grid lg:grid-cols-2 gap-16 items-center w-full">
-        {/* Left Content */}
-        <div className={`space-y-8 ${isAr ? "text-right" : ""}`}>
-          {/* Badge */}
-          <motion.div {...fadeUp(0.1)}>
-            <span
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#00E5A0]/30 bg-[#00E5A0]/10 text-[#00E5A0] text-sm font-medium ${isAr ? "flex-row-reverse" : ""}`}
-            >
-              <span className="w-2 h-2 rounded-full bg-[#00E5A0] animate-pulse" />
-              {t(h.badge)}
-            </span>
-          </motion.div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_48%,rgba(4,16,13,0.62),transparent_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050D0A]/40 via-transparent to-[#050D0A]/70"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: dim }}
+        className="pointer-events-none absolute inset-0 bg-[#050D0A]"
+      />
 
-          {/* Headline */}
-          <motion.div {...fadeUp(0.2)} className="space-y-2">
-            <h1 className="text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white">
-              <span
-                className={`block text-[#00E5A0] ${isAr ? "text-white" : ""}`}
-              >
-                {t(h.headline1)}
-              </span>
-              <span className="block">{t(h.headline2)}</span>
-              <span
-                className={`block relative ${isAr ? "text-[#00E5A0]" : ""}`}
-              >
-                {t(h.headline3)}
-              </span>
-            </h1>
-          </motion.div>
-
-          {/* Subheadline */}
-          <motion.p
-            {...fadeUp(0.3)}
-            className="text-white/60 text-lg leading-relaxed max-w-xl"
+      <div className="container-main relative z-10 flex flex-1 flex-col items-center justify-center pb-12 pt-32 text-center lg:pb-16">
+        <motion.div style={{ y: textY, opacity: textOpacity }}>
+          <Headline text={t(COPY.headline)} reduce={reduce} isAr={isAr} />
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1, ease }}
+            className="mt-8 flex justify-center"
           >
-            {t(h.subheadline)}
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div {...fadeUp(0.4)} className={`flex gap-4 flex-wrap`}>
-            <MagneticButton href="/demo" label={t(h.cta1)} />
-            <a
-              href="/#platform"
-              className="px-8 py-4 rounded-xl border border-white/20 text-white font-medium text-base hover:bg-white/5 hover:border-white/40 transition-all duration-300"
-            >
-              {t(h.cta2)}
-            </a>
+            <CTA label={t(COPY.cta)} reduce={reduce} />
           </motion.div>
-
-          {/* Stats */}
-          <motion.div {...fadeUp(0.5)} className={`flex gap-8 pt-4 `}>
-            {h.stats.map((stat, i) => (
-              <AnimatedStat key={i} value={stat.value} label={t(stat.label)} />
-            ))}
-          </motion.div>
-
-          {/* Trust Strip */}
-          <motion.div {...fadeUp(0.6)} className={`flex flex-wrap gap-3 pt-2`}>
-            {h.trustItems.map((item, i) => (
-              <span
-                key={i}
-                className="text-xs text-white/40 px-3 py-1 rounded-full border border-white/10 hover:border-[#00E5A0]/30 hover:text-white/60 transition-all duration-200"
-              >
-                {t(item)}
-              </span>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* Right Visual */}
-        <TiltCard>
-          <DashboardMockup isAr={isAr} />
-        </TiltCard>
+        </motion.div>
       </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, delay: 1.5, ease }}
+        className="relative z-10 py-7"
+      >
+        <div className="container-main mb-5 text-center text-xs font-medium tracking-wide !text-white/75 sm:text-sm">
+          {t(COPY.trusted)}
+        </div>
+        <div
+          dir="ltr"
+          className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]"
+        >
+          <motion.ul
+            animate={reduce ? undefined : { x: ["0%", `-${100 / 3}%`] }}
+            transition={{ duration: 45, ease: "linear", repeat: Infinity }}
+            className="flex w-max items-center gap-16 pe-16 sm:gap-24 sm:pe-24"
+          >
+            {partners.map((partner, i) => (
+              <li
+                key={i}
+                aria-hidden={i >= items.length}
+                className="flex h-14 flex-shrink-0 items-center sm:h-16"
+              >
+                <Image
+                  src={partner.logo}
+                  alt={i < items.length ? partner.name : ""}
+                  title={partner.name}
+                  width={200}
+                  height={80}
+                  unoptimized
+                  className="h-12 w-auto max-w-[180px] object-contain sm:h-14"
+                />
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+      </motion.div>
     </section>
   );
 }

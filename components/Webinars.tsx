@@ -1,196 +1,400 @@
 "use client";
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "framer-motion";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
+import VideoModal from "./VideoModal";
+import { INSIGHTS as ITEMS, type InsightItem as Item } from "@/data/insights";
 
-const VIDEOS = [
-  {
-    id: "esg-saudi-2026",
-    videoId: "nlpmnNUZFDs",
-    title: {
-      en: "Understanding ESG in Saudi Arabia",
-      ar: "فهم معايير ESG في السعودية",
-    },
-    desc: {
-      en: "What every executive needs to know",
-      ar: "ما يحتاج كل مدير تنفيذي معرفته",
-    },
-    date: "June 18, 2026",
-  },
-  {
-    id: "roi-sustainability-2026",
-    videoId: "IqGa605_u44",
-    title: {
-      en: "The ROI of Sustainability",
-      ar: "العائد على الاستثمار في الاستدامة",
-    },
-    desc: {
-      en: "Turning ESG & carbon management into business value",
-      ar: "تحويل إدارة ESG والكربون إلى قيمة تجارية",
-    },
-    date: "August 2, 2026",
-  },
-];
+const ease = [0.22, 1, 0.36, 1] as const;
+const COVER = "/platform-bg-poster.webp";
+const AUTOPLAY_MS = 7000;
+
+const UI = {
+  label: { en: "Insights", ar: "المعرفة" },
+  explore: { en: "Explore our insights", ar: "استكشف رؤانا" },
+  webinar: { en: "Webinar", ar: "ندوة" },
+  article: { en: "Article", ar: "مقال" },
+  held: { en: "Held on", ar: "أُقيمت في" },
+  watch: { en: "Watch now", ar: "شاهد الآن" },
+  read: { en: "Read now", ar: "اقرأ الآن" },
+  close: { en: "Close", ar: "إغلاق" },
+};
+
+function Cube() {
+  return (
+    <span className="relative flex h-3 w-3 items-center justify-center">
+      <motion.span
+        aria-hidden="true"
+        className="absolute h-[18px] w-[18px] rounded-[3px] border border-[#0E7A55]/50"
+        animate={{
+          rotate: [45, 225],
+          scale: [0.9, 1.2, 0.9],
+          opacity: [0.7, 0.2, 0.7],
+        }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.span
+        aria-hidden="true"
+        className="block h-2.5 w-2.5 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_12px_rgba(0,229,160,0.6)]"
+        animate={{ rotate: [45, 135, 225] }}
+        transition={{
+          duration: 3.2,
+          repeat: Infinity,
+          ease: "easeInOut",
+          repeatType: "reverse",
+        }}
+      />
+    </span>
+  );
+}
+
+function RevealHeading({ text, reduce }: { text: string; reduce: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  return (
+    <h2
+      ref={ref}
+      aria-label={text}
+      className="max-w-3xl text-4xl font-medium leading-[1.1] text-[#141414] dark:text-[#F2FBF7] md:text-5xl lg:text-6xl rtl:leading-[1.3] ltr:tracking-tight"
+    >
+      {text.split(" ").map((word, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="me-[0.25em] inline-block overflow-hidden py-[0.08em] align-bottom"
+        >
+          <motion.span
+            className="inline-block"
+            initial={{ y: reduce ? 0 : "110%" }}
+            animate={inView ? { y: 0 } : undefined}
+            transition={{ duration: 0.8, delay: i * 0.06, ease }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </h2>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      aria-hidden="true"
+      className="rtl:-scale-x-100"
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function Thumb({
+  item,
+  index,
+  large,
+}: {
+  item: Item;
+  index: number;
+  large?: boolean;
+}) {
+  const [src, setSrc] = useState(
+    item.videoId
+      ? `https://img.youtube.com/vi/${item.videoId}/maxresdefault.jpg`
+      : "",
+  );
+
+  if (item.kind === "webinar") {
+    return (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onError={() =>
+            setSrc(`https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg`)
+          }
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 m-auto flex items-center justify-center rounded-full bg-[#F2FBF7]/90 text-[#04130D] shadow-lg ${
+            large ? "h-16 w-16" : "h-9 w-9"
+          }`}
+        >
+          <svg
+            width={large ? 22 : 14}
+            height={large ? 22 : 14}
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="ms-0.5 rtl:-scale-x-100"
+          >
+            <path d="M8 5v14l11-7L8 5z" />
+          </svg>
+        </span>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Image
+        src={COVER}
+        alt=""
+        fill
+        sizes={large ? "(min-width: 1024px) 55vw, 100vw" : "240px"}
+        quality={60}
+        className="object-cover"
+        style={{
+          objectPosition: `${10 + index * 17}% ${20 + (index % 3) * 28}%`,
+          filter: `hue-rotate(${index * 28}deg) saturate(1.15)`,
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(14,122,85,0.55), rgba(5,13,10,0.35))",
+        }}
+      />
+    </>
+  );
+}
 
 export default function Webinars() {
   const { lang, t } = useLang();
   const c = content.webinars;
   const isAr = lang === "ar";
-  const [active, setActive] = useState<string | null>(null);
+  const reduce = !!useReducedMotion();
+
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(sectionRef, { margin: "-20% 0px -20% 0px" });
+
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [player, setPlayer] = useState<Item | null>(null);
+
+  const running = autoPlay && !paused && inView && !reduce && !player;
+
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(
+      () => setActive((p) => (p + 1) % ITEMS.length),
+      AUTOPLAY_MS,
+    );
+    return () => clearInterval(id);
+  }, [running]);
+
+  const closePlayer = useCallback(() => setPlayer(null), []);
+  const resolve = (href: string) => (isAr ? `/ar${href}` : href);
+  const select = (i: number) => {
+    setActive(i);
+    setAutoPlay(false);
+  };
+
+  const item = ITEMS[active];
+  const isWebinar = item.kind === "webinar";
+
+  const actionClass =
+    "group inline-flex items-center gap-3 rounded-full py-1.5 ps-6 pe-1.5 text-sm font-medium text-[#0B2A22] ring-1 ring-[#0B2A22]/40 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0B2A22]/5 dark:text-[#F2FBF7] dark:ring-[#F2FBF7]/40 dark:hover:bg-[#F2FBF7]/10";
+  const actionCircle =
+    "flex h-9 w-9 items-center justify-center rounded-full bg-[#0B2A22] text-[#F2FBF7] transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 dark:bg-[#00E5A0] dark:text-[#04130D]";
 
   return (
-    <section
+    <div
+      ref={sectionRef}
       id="webinars"
-      className="relative py-10 md:py-14 lg:py-16 overflow-hidden bg-[#050D0A] scroll-mt-24"
+      role="region"
+      aria-label={t(UI.label)}
       dir={isAr ? "rtl" : "ltr"}
+      className="relative scroll-mt-24 bg-[#F5F5F3] py-16 dark:bg-[#07110D] md:py-24 lg:py-28"
     >
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#00E5A0]/10 via-[#050D0A] to-[#00C2FF]/10" />
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,229,160,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,1) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#00E5A0]/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
+      <div className="container-main">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.6 }}
+          className="mb-6 flex items-center gap-4"
         >
-          <h2 className="text-2xl lg:text-3xl font-black text-white mb-6 leading-tight">
-            {t(c.headline)}
-          </h2>
-
-          <p className="text-lg lg:text-xl font-bold text-[#00E5A0] mb-2.5">
-            {t(c.sub1)}
-          </p>
-          <p className="text-white/50 text-md max-w-2xl mx-auto mb-10">
-            {t(c.sub2)}
-          </p>
+          <Cube />
+          <span className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#4A4A4A] dark:text-[#F2FBF7]/60 rtl:font-sans rtl:tracking-normal">
+            {t(UI.label)}
+          </span>
         </motion.div>
 
-        {/* Video library grid */}
-        <div className="flex flex-wrap justify-center gap-4">
-          {VIDEOS.map((v, i) => (
-            <motion.button
-              key={v.id}
-              initial={{ opacity: 0, y: 20 }}
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="min-w-0">
+            <RevealHeading text={t(c.headline)} reduce={reduce} />
+            <motion.div
+              initial={{ opacity: 0, y: reduce ? 0 : 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              onClick={() => setActive(v.videoId)}
-              className={`group relative w-full sm:w-96 rounded-xl overflow-hidden border border-white/10 bg-white/3 hover:border-white/25 transition-colors ${isAr ? "text-right" : "text-left"}`}
+              transition={{ duration: 0.7, delay: 0.25, ease }}
+              className="mt-5 max-w-2xl space-y-1.5"
             >
-              <div className="relative aspect-video overflow-hidden bg-black">
-                <img
-                  src={`https://img.youtube.com/vi/${v.videoId}/maxresdefault.jpg`}
-                  alt={t(v.title)}
-                  onError={(e) => {
-                    e.currentTarget.src = `https://img.youtube.com/vi/${v.videoId}/hqdefault.jpg`;
-                  }}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                  <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg
-                      className="w-4 h-4 text-[#050D0A] ml-0.5"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
+              <p className="text-lg font-medium text-[#0E7A55] dark:text-[#2FF0B0]">
+                {t(c.sub1)}
+              </p>
+              <p className="text-base text-[#4A4A4A] dark:text-[#F2FBF7]/60">
+                {t(c.sub2)}
+              </p>
+            </motion.div>
+          </div>
+
+          <Link
+            href={resolve("/blog")}
+            className="group inline-flex items-center gap-3 rounded-full bg-[#0B2A22] py-1.5 ps-6 pe-1.5 text-sm font-medium text-[#F2FBF7] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0E7A55] dark:bg-[#00E5A0] dark:text-[#04130D] dark:hover:bg-[#33F0B5]"
+          >
+            {t(UI.explore)}
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2FBF7] text-[#04130D] transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 dark:bg-[#04130D] dark:text-[#00E5A0]">
+              <Arrow />
+            </span>
+          </Link>
+        </div>
+
+        <div
+          className="mt-12 md:mt-16"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: reduce ? 0 : 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -10 }}
+              transition={{ duration: 0.45, ease }}
+              className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  isWebinar
+                    ? setPlayer(item)
+                    : (window.location.href = resolve(item.href as string))
+                }
+                aria-label={`${t(isWebinar ? UI.watch : UI.read)} — ${t(item.title)}`}
+                className="group relative block aspect-video w-full overflow-hidden rounded-3xl bg-[#0B1F1A] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5A0]"
+              >
+                <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+                  <Thumb item={item} index={active} large />
+                </div>
+                <span className="absolute bottom-4 start-4 rounded-lg bg-[#07140F]/55 px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#F2FBF7] ring-1 ring-[#F2FBF7]/25 backdrop-blur-md rtl:font-sans rtl:tracking-normal">
+                  {t(isWebinar ? UI.webinar : UI.article)}
+                </span>
+              </button>
+
+              <div className="flex min-w-0 flex-col justify-between gap-8">
+                <div>
+                  <h3 className="text-3xl font-medium leading-[1.12] text-[#141414] dark:text-[#F2FBF7] md:text-4xl lg:text-5xl rtl:leading-[1.35] ltr:tracking-tight">
+                    {t(item.title)}
+                  </h3>
+                  {item.date && (
+                    <p className="mt-4 text-base text-[#6B6B6B] dark:text-[#F2FBF7]/60">
+                      {t(UI.held)} {t(item.date)}
+                    </p>
+                  )}
+                  {item.desc && (
+                    <p className="mt-3 max-w-md text-base leading-relaxed text-[#4A4A4A] dark:text-[#F2FBF7]/70">
+                      {t(item.desc)}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  {isWebinar ? (
+                    <button
+                      type="button"
+                      onClick={() => setPlayer(item)}
+                      className={actionClass}
                     >
-                      <path d="M8 5v14l11-7L8 5z" />
-                    </svg>
-                  </div>
+                      {t(UI.watch)}
+                      <span className={actionCircle}>
+                        <Arrow />
+                      </span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={resolve(item.href as string)}
+                      className={actionClass}
+                    >
+                      {t(UI.read)}
+                      <span className={actionCircle}>
+                        <Arrow />
+                      </span>
+                    </Link>
+                  )}
                 </div>
               </div>
-              <div className="p-3 flex flex-col">
-                <h3 className="text-sm font-semibold text-white leading-snug mb-2ذ line-clamp-2">
-                  {t(v.title)}
-                </h3>
-                <p className="text-xs text-white/50 leading-snug line-clamp-2">
-                  {t(v.desc)}
-                </p>
-                <span
-                  style={{ marginTop: "10px" }}
-                  className={`inline-flex w-fit items-center gap-1 text-[10px] text-white/50  py-1 bg-white/5 border border-white/10 px-1.5 rounded-full`}
+            </motion.div>
+          </AnimatePresence>
+
+          <div
+            role="tablist"
+            aria-label={t(UI.label)}
+            className="mt-10 flex gap-2"
+          >
+            {ITEMS.map((it, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={it.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={on}
+                  aria-label={t(it.title)}
+                  onClick={() => select(i)}
+                  className="flex h-6 w-12 items-center focus-visible:outline-none"
                 >
-                  <svg
-                    className="w-3 h-3"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 7v5l3 3"
-                    />
-                  </svg>
-                  <span className={` ${isAr ? "mt-1" : ""} `}>{v.date}</span>
-                </span>
-              </div>
-            </motion.button>
-          ))}
+                  <span className="relative h-[3px] w-full overflow-hidden rounded-full bg-[#141414]/15 dark:bg-[#F2FBF7]/20">
+                    {on && (
+                      <motion.span
+                        key={`${active}-${running}`}
+                        aria-hidden="true"
+                        initial={{ scaleX: running ? 0 : 1 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{
+                          duration: running ? AUTOPLAY_MS / 1000 : 0.3,
+                          ease: "linear",
+                        }}
+                        style={{
+                          transformOrigin: isAr ? "100% 50%" : "0% 50%",
+                        }}
+                        className="absolute inset-0 bg-[#0E7A55] dark:bg-[#00E5A0]"
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Modal player */}
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4"
-            onClick={() => setActive(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.25 }}
-              className="relative w-full max-w-3xl aspect-video rounded-2xl overflow-hidden border border-white/10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                onClick={() => setActive(null)}
-                className="absolute -top-10 right-0 text-white/70 hover:text-white"
-                aria-label="Close"
-              >
-                <svg
-                  className="w-6 h-6"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-              <iframe
-                className="absolute inset-0 w-full h-full"
-                src={`https://www.youtube.com/embed/${active}?autoplay=1&rel=0`}
-                title="Video"
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
+      <VideoModal
+        item={player}
+        title={player ? t(player.title) : ""}
+        closeLabel={t(UI.close)}
+        onClose={closePlayer}
+      />
+    </div>
   );
 }

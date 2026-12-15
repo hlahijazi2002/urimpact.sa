@@ -1,20 +1,20 @@
-import Hero from "../components/Hero";
-import Partners from "../components/Partners";
-import Problem from "../components/Problem";
-import Platform from "../components/Platform";
-import Services from "../components/Services";
-import HowItWorks from "../components/HowItWorks";
-import Frameworks from "../components/Frameworks";
-import AIAnalytics from "../components/AIAnalytics";
-import NBS from "../components/NBS";
-import BusinessValue from "../components/BusinessValue";
-import CaseStudies from "../components/CaseStudies";
-import About from "../components/About";
-import CTA from "../components/CTA";
-import Footer from "../components/Footer";
+import dynamic from "next/dynamic";
+import Hero from "@/components/Hero";
+import Problem from "@/components/Problem";
+import GrowthLevers from "@/components/GrowthLevers";
+import Platform from "@/components/Platform";
+import HowItWorks from "@/components/HowItWorks";
+import Frameworks from "@/components/Frameworks";
+import NBS from "@/components/NBS";
 import DashboardShowcase from "@/components/Dashboardshowcase";
 import SatelliteComparison from "@/components/Satellitecomparison";
-import dynamic from "next/dynamic";
+import BusinessValue from "@/components/BusinessValue";
+import CaseStudies from "@/components/CaseStudies";
+import Publications from "@/components/Publications";
+import About from "@/components/About";
+import Journey from "@/components/Journey";
+import Closing from "@/components/Closing";
+import Footer from "@/components/Footer";
 
 const Webinars = dynamic(() => import("@/components/Webinars"), {
   ssr: false,
@@ -22,24 +22,20 @@ const Webinars = dynamic(() => import("@/components/Webinars"), {
 
 export default function HomePage() {
   return (
-    <main className="bg-[#050D0A] min-h-screen">
+    <main className="min-h-screen bg-[#050D0A]">
       <Hero />
-      <Partners />
       <Problem />
+      <GrowthLevers />
       <Platform />
-      <Services />
-      <HowItWorks />
       <Frameworks />
-      <AIAnalytics />
       <NBS />
       <DashboardShowcase />
       <SatelliteComparison />
-      <BusinessValue />
       <CaseStudies />
-       <Webinars />
+      <Webinars />
+      <Publications />
       <About />
-     
-      <CTA />
+      <Closing />
       <Footer />
     </main>
   );

@@ -1,12 +1,51 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { useLang } from "../context/LangContext";
 import { content } from "../data/content";
-import Image from "next/image";
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+/* Count-up that keeps suffixes like "9+" */
+function CountUp({ value, reduce }: { value: string; reduce: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const nums = (value.match(/\d+/g) || []).map(Number);
+    if (!nums.length) return;
+    const parts = value.split(/\d+/);
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / 1400, 1);
+      const e = 1 - Math.pow(1 - p, 4);
+      setDisplay(
+        parts.reduce(
+          (acc, part, i) =>
+            acc + part + (i < nums.length ? Math.round(nums[i] * e) : ""),
+          "",
+        ),
+      );
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, value, reduce]);
+
+  return (
+    <span ref={ref} dir="ltr" className="inline-block tabular-nums">
+      {display}
+    </span>
+  );
+}
 
 export default function Partners() {
   const { lang, t } = useLang();
+  const reduce = !!useReducedMotion();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -17,106 +56,48 @@ export default function Partners() {
   const p = content.partners;
   const tripled = [...p.items, ...p.items, ...p.items];
 
-  const PartnersIcon = () => (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
-
-  const GovIcon = () => (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="3" y1="22" x2="21" y2="22" />
-      <line x1="6" y1="18" x2="6" y2="11" />
-      <line x1="10" y1="18" x2="10" y2="11" />
-      <line x1="14" y1="18" x2="14" y2="11" />
-      <line x1="18" y1="18" x2="18" y2="11" />
-      <polygon points="12 2 20 7 4 7" />
-    </svg>
-  );
-
-  const UniIcon = () => (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-      <path d="M6 12v5c3 3 9 3 12 0v-5" />
-    </svg>
-  );
-
   const stats = [
-    {
-      val: "9+",
-      label: { en: "Official Partners", ar: "شريك رسمي" },
-      Icon: PartnersIcon,
-    },
-    {
-      val: "5+",
-      label: { en: "Government Bodies", ar: "جهة حكومية" },
-      Icon: GovIcon,
-    },
-    { val: "4+", label: { en: "Universities", ar: "جامعة" }, Icon: UniIcon },
+    { val: "9+", label: { en: "Official Partners", ar: "شريك رسمي" } },
+    { val: "5+", label: { en: "Government Bodies", ar: "جهة حكومية" } },
+    { val: "4+", label: { en: "Universities", ar: "جامعة" } },
   ];
+
   return (
     <section
-      className="relative py-10 md:py-14 lg:py-16 overflow-hidden dark:bg-[#050D0A] bg-gray-50"
+      id="partners"
       dir={isAr ? "rtl" : "ltr"}
+      className="relative overflow-hidden bg-gray-50 py-14 dark:bg-[#050D0A] md:py-20"
     >
-      {/* Grid pattern */}
+      {/* subtle grid */}
       <div
-        className="absolute inset-0 dark:opacity-[0.02] opacity-[0.04]"
+        aria-hidden="true"
+        className="absolute inset-0 opacity-[0.04] dark:opacity-[0.025]"
         style={{
-          backgroundImage: `linear-gradient(rgba(0,229,160,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,1) 1px, transparent 1px)`,
+          backgroundImage:
+            "linear-gradient(rgba(0,229,160,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,1) 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       />
 
-      <div className="relative z-10 container-main">
-        {/* Header */}
+      <div className="container-main relative z-10">
+        {/* Heading: small and quiet, like Ahya's "Trusted by..." line */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-14"
+          transition={{ duration: 0.6, ease }}
+          className="mb-10 text-center"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#00E5A0]/20 bg-[#00E5A0]/5 mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00E5A0]" />
-            <span className="text-[#00E5A0] text-xs font-semibold uppercase tracking-widest">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#00E5A0]/25 bg-[#00E5A0]/10 px-4 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#00E5A0]" />
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#047857] dark:text-[#00E5A0]">
               {t(p.sectionLabel)}
             </span>
-          </div>
-          <h2 className="text-3xl lg:text-4xl font-black dark:text-white text-gray-900 mb-3">
+          </span>
+          <h2 className="text-2xl font-black text-gray-900 dark:text-white lg:text-3xl">
             {t(p.headline)}
           </h2>
-          <p className="dark:text-white/40 text-gray-500 text-base max-w-xl mx-auto">
+          <p className="mx-auto mt-3 max-w-xl text-sm text-gray-500 dark:text-white/50 sm:text-base">
             {t({
               en: "Trusted by leading universities, government bodies, and research institutions across Saudi Arabia.",
               ar: "موثوق به من قِبَل الجامعات الرائدة والجهات الحكومية ومراكز البحث في المملكة العربية السعودية.",
@@ -124,64 +105,55 @@ export default function Partners() {
           </p>
         </motion.div>
 
-        <div className="relative overflow-hidden" dir="ltr">
-          <div className="absolute left-0 top-0 bottom-0 w-24 lg:w-40 dark:bg-gradient-to-r dark:from-[#050D0A] bg-gradient-to-r from-gray-50 to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-24 lg:w-40 dark:bg-gradient-to-l dark:from-[#050D0A] bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none" />
-
-          <motion.div
-            className="flex gap-5 py-3"
-            style={{ width: "max-content" }}
-            animate={{ x: ["0%", `-${100 / 3}%`] }}
-            transition={{ duration: 40, ease: "linear", repeat: Infinity }}
+        {/* One continuous logo band: no box around each logo */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.1, ease }}
+          dir="ltr"
+          className="relative overflow-hidden rounded-3xl border border-gray-200/70 bg-white py-9 shadow-[0_20px_60px_-30px_rgba(0,100,60,0.35)] dark:border-white/10 dark:bg-[#EEF5F2] [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]"
+        >
+          <motion.ul
+            animate={reduce ? undefined : { x: ["0%", `-${100 / 3}%`] }}
+            transition={{ duration: 45, ease: "linear", repeat: Infinity }}
+            className="flex w-max items-center gap-16 pe-16 sm:gap-24 sm:pe-24"
           >
             {tripled.map((partner, i) => (
-              <div
+              <li
                 key={i}
-                className="group bg-white flex-shrink-0 w-60 h-28 flex items-center justify-center px-3 rounded-2xl border border-gray-200/60 dark:border-white/10 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden"
+                aria-hidden={i >= p.items.length}
+                className="flex h-16 flex-shrink-0 items-center sm:h-20"
               >
                 <Image
                   src={partner.logo}
-                  alt={partner.name}
-                  width={160}
-                  height={64}
-                  className="max-h-16 max-w-full object-contain transition-transform duration-300 group-hover:scale-110"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = "none";
-                    const parent = target.parentElement;
-                    if (parent) {
-                      parent.innerHTML = `<span style="color:#1A2E2B;font-size:11px;font-weight:700;text-align:center;line-height:1.4">${partner.name}</span>`;
-                    }
-                  }}
+                  alt={i < p.items.length ? partner.name : ""}
+                  title={partner.name}
+                  width={200}
+                  height={80}
+                  unoptimized
+                  className="h-14 w-auto max-w-[190px] object-contain opacity-80 grayscale contrast-125 transition-all duration-300 hover:opacity-100 hover:grayscale-0 sm:h-[68px]"
                 />
-              </div>
+              </li>
             ))}
-          </motion.div>
-        </div>
+          </motion.ul>
+        </motion.div>
 
-        {/* Stats bar */}
+        {/* Stats: simple columns with dividers (theme-safe colors) */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-14 grid md:grid-cols-3 gap-4"
+          transition={{ duration: 0.7, delay: 0.2, ease }}
+          className="mx-auto mt-14 grid max-w-3xl grid-cols-3 divide-x divide-gray-200 rtl:divide-x-reverse dark:divide-white/10"
         >
-          {stats.map(({ val, label, Icon }, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-4 md:flex-col md:items-center md:justify-center md:gap-0 py-6 px-6 rounded-2xl border border-white/6 bg-white/2 hover:border-[#00E5A0]/25 transition-colors duration-300"
-            >
-              <span className="text-[#00E5A0] flex-shrink-0 md:mb-3">
-                <Icon />
-              </span>
-              <div className="flex flex-col md:items-center">
-                <span className="text-3xl font-black text-white md:mb-1">
-                  {val}
-                </span>
-                <span className="text-white/40 text-xs font-medium">
-                  {t(label)}
-                </span>
+          {stats.map((s, i) => (
+            <div key={i} className="px-3 text-center sm:px-8">
+              <div className="bg-gradient-to-r from-[#00B87F] to-[#0098D6] bg-clip-text text-4xl font-black !text-transparent sm:text-5xl dark:from-[#00E5A0] dark:to-[#00C2FF]">
+                <CountUp value={s.val} reduce={reduce} />
+              </div>
+              <div className="mt-2 text-xs font-medium text-gray-500 dark:text-white/50 sm:text-sm">
+                {t(s.label)}
               </div>
             </div>
           ))}
