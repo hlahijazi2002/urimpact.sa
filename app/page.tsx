@@ -15,6 +15,7 @@ import About from "@/components/About";
 import Journey from "@/components/Journey";
 import Closing from "@/components/Closing";
 import Footer from "@/components/Footer";
+import Services from "@/components/Services";
 
 const Webinars = dynamic(() => import("@/components/Webinars"), {
   ssr: false,
@@ -24,16 +25,16 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#050D0A]">
       <Hero />
-      <Problem />
       <GrowthLevers />
+      <Problem />
       <Platform />
-      <Frameworks />
-      <NBS />
-      <DashboardShowcase />
-      <SatelliteComparison />
       <CaseStudies />
+      <Services />
+      <DashboardShowcase />
       <Webinars />
       <Publications />
+      <SatelliteComparison />
+      <Frameworks />
       <About />
       <Closing />
       <Footer />

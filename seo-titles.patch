@@ -1,0 +1,66 @@
+diff --git a/content/blog/esg-reporting-saudi-arabia.ts b/content/blog/esg-reporting-saudi-arabia.ts
+index 6fa2616..8270af6 100644
+--- a/content/blog/esg-reporting-saudi-arabia.ts
++++ b/content/blog/esg-reporting-saudi-arabia.ts
+@@ -47,13 +47,13 @@ export const post = {
+     },
+   ],
+   title: {
+-    en: "ESG Reporting in Saudi Arabia: What Enterprises Need to Know in 2026",
+-    ar: "تقارير ESG في المملكة العربية السعودية: ما تحتاج المؤسسات معرفته في 2026",
++    en: "ESG Reporting in Saudi Arabia: 2026 Guide",
++    ar: "تقارير ESG في السعودية: دليلك الشامل 2026",
+   },
+   date: "2026-07-22",
+   description: {
+-    en: "A complete guide to ESG reporting requirements for enterprises in Saudi Arabia, aligned with Vision 2030, GRI, and IFRS S1/S2.",
+-    ar: "دليل شامل لمتطلبات تقارير ESG للمؤسسات في المملكة العربية السعودية، متوافق مع رؤية 2030 وGRI وIFRS S1/S2.",
++    en: "Everything Saudi enterprises need for ESG reporting in 2026: requirements, GRI and IFRS S1/S2 alignment, and how to get started.",
++    ar: "كل ما تحتاجه المؤسسات السعودية لتقارير ESG في 2026: المتطلبات، والتوافق مع GRI وIFRS S1/S2، وكيف تبدأ.",
+   },
+   sections: [
+     {
+diff --git a/content/blog/esg-software-middle-east.ts b/content/blog/esg-software-middle-east.ts
+index f36d425..e733b8b 100644
+--- a/content/blog/esg-software-middle-east.ts
++++ b/content/blog/esg-software-middle-east.ts
+@@ -47,13 +47,13 @@ export const post = {
+     },
+   ],
+   title: {
+-    en: "ESG Software for Middle East Enterprises: What to Look For in 2026",
+-    ar: "برامج ESG للمؤسسات في الشرق الأوسط: ما الذي تبحث عنه في 2026",
++    en: "ESG Software Middle East: How to Choose (2026)",
++    ar: "برامج ESG في الشرق الأوسط: دليل الاختيار 2026",
+   },
+   date: "2026-07-26",
+   description: {
+-    en: "A guide to selecting the right ESG software for enterprises in Saudi Arabia and the Middle East, covering key features, integration capabilities, and regional considerations.",
+-    ar: "دليل لاختيار برنامج ESG المناسب للمؤسسات في المملكة العربية السعودية والشرق الأوسط، يغطي الميزات الرئيسية وقدرات التكامل والاعتبارات الإقليمية.",
++    en: "How to choose ESG software in Saudi Arabia and the Middle East: key features, IFRS S1/S2 and GRI support, integrations, and Arabic reporting.",
++    ar: "كيف تختار برنامج ESG المناسب في السعودية والشرق الأوسط: أهم الميزات، ودعم IFRS S1/S2 وGRI، والتكامل مع الأنظمة، والتقارير بالعربية.",
+   },
+   sections: [
+     {
+diff --git a/content/blog/net-zero-planning-saudi-arabia.ts b/content/blog/net-zero-planning-saudi-arabia.ts
+index 01a022c..020cf6a 100644
+--- a/content/blog/net-zero-planning-saudi-arabia.ts
++++ b/content/blog/net-zero-planning-saudi-arabia.ts
+@@ -47,13 +47,13 @@ export const post = {
+     },
+   ],
+   title: {
+-    en: "Net Zero Planning in Saudi Arabia: How Enterprises Can Get Started",
+-    ar: "تخطيط الحياد الصفري في المملكة العربية السعودية: كيف تبدأ المؤسسات",
++    en: "Net Zero Planning in Saudi Arabia: 2026 Guide",
++    ar: "الحياد الصفري في السعودية: دليل التخطيط 2026",
+   },
+   date: "2026-07-24",
+   description: {
+-    en: "A practical guide for Saudi enterprises on building a credible Net Zero roadmap aligned with Vision 2030 and international climate commitments.",
+-    ar: "دليل عملي للمؤسسات السعودية حول بناء خارطة طريق موثوقة للحياد الصفري متوافقة مع رؤية 2030 والالتزامات المناخية الدولية.",
++    en: "Step-by-step Net Zero planning for Saudi enterprises: measure your baseline, set targets, and build a roadmap aligned with Vision 2030.",
++    ar: "دليل عملي للتخطيط للحياد الصفري في المؤسسات السعودية: قياس خط الأساس، وتحديد الأهداف، وبناء خارطة طريق متوافقة مع رؤية 2030.",
+   },
+   sections: [
+     {
