@@ -26,6 +26,10 @@ export function LangProvider({
   useEffect(() => {
     setLangState(initialLang);
   }, [initialLang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
 
   const setLang = (l: Lang) => {
     setLangState(l);

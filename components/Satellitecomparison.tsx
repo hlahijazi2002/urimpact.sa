@@ -19,7 +19,7 @@ function SplitHeading({ text, reduce }: { text: string; reduce: boolean }) {
     <h2
       ref={ref}
       aria-label={text}
-      className="max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight text-[#0B1F1A] dark:text-white md:text-5xl lg:text-6xl rtl:leading-[1.3] rtl:tracking-normal"
+      className="max-w-3xl text-4xl font-medium leading-[1.1] tracking-tight text-[#0B1F1A] dark:text-white md:text-5xl lg:text-6xl rtl:leading-[1.3] rtl:tracking-normal"
     >
       {text.split(" ").map((word, i) => (
         <span
@@ -81,7 +81,7 @@ function Cell({
               <Icon name={item.icon} size={22} />
             </span>
             <div>
-              <p className="text-base font-semibold leading-snug text-[#0B1F1A] dark:text-white md:text-lg">
+              <p className="text-base font-medium leading-snug text-[#0B1F1A] dark:text-white md:text-lg">
                 {t(item.title)}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-[#0B1F1A]/65 dark:text-white/60">
@@ -146,7 +146,7 @@ export default function SatelliteComparison() {
                       <path d="M6 6l12 12M18 6L6 18" />
                     </svg>
                   </span>
-                  <h3 className="text-xl font-bold text-[#0B1F1A] dark:text-white md:text-2xl">
+                  <h3 className="text-xl font-medium text-[#0B1F1A] dark:text-white md:text-2xl">
                     {t(s.traditional.title)}
                   </h3>
                 </div>
@@ -168,7 +168,7 @@ export default function SatelliteComparison() {
                       <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>
                   </span>
-                  <h3 className="text-xl font-bold text-[#0B1F1A] dark:text-white md:text-2xl">
+                  <h3 className="text-xl font-medium text-[#0B1F1A] dark:text-white md:text-2xl">
                     {t(s.automated.title)}
                   </h3>
                 </div>

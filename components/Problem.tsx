@@ -41,7 +41,7 @@ function SplitHeading({ text, reduce }: { text: string; reduce: boolean }) {
       ref={ref}
       key={text}
       aria-label={text}
-      className="text-3xl font-bold leading-[1.1] tracking-tight text-[#0B1F1A] dark:text-white md:text-4xl lg:text-5xl rtl:leading-[1.3] rtl:tracking-normal"
+      className="text-3xl font-medium leading-[1.1] tracking-tight text-[#0B1F1A] dark:text-white md:text-4xl lg:text-5xl rtl:leading-[1.3] rtl:tracking-normal"
     >
       {text.split(" ").map((word, i) => (
         <span
@@ -86,7 +86,7 @@ function ProblemItem({
       <span className="text-[#0B7A56] dark:text-[#00E5A0]">
         <Icon name={card.icon} size={36} />
       </span>
-      <h3 className="text-2xl font-bold leading-snug text-[#0B1F1A] dark:text-white md:text-4xl">
+      <h3 className="text-2xl font-medium leading-snug text-[#0B1F1A] dark:text-white md:text-4xl">
         {title}
       </h3>
       <p className="max-w-xl text-base leading-relaxed text-[#0B1F1A]/65 dark:text-white/60 md:text-lg">
@@ -122,7 +122,7 @@ export default function Problem() {
 
           <a
             href={NEXT}
-            className="group relative mt-10 inline-flex items-center gap-2.5 rounded-full bg-[#00E5A0] py-2.5 pe-2.5 ps-6 text-sm font-bold text-[#04130D] shadow-[0_8px_30px_-6px_rgba(0,229,160,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#33F0B5]"
+            className="group relative mt-10 inline-flex items-center gap-2.5 rounded-full bg-[#00E5A0] py-2.5 pe-2.5 ps-6 text-sm font-medium text-[#04130D] shadow-[0_8px_30px_-6px_rgba(0,229,160,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#33F0B5]"
           >
             <span>{t(COPY.explore)}</span>
             <span className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#04130D] text-[#00E5A0]">
