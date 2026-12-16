@@ -94,7 +94,7 @@ function SplitHeading({ text, reduce }: { text: string; reduce: boolean }) {
     <h2
       ref={ref}
       aria-label={text}
-      className="mx-auto max-w-3xl text-center text-4xl font-bold leading-[1.1] tracking-tight text-[#0B1F1A] dark:text-white md:text-5xl lg:text-6xl rtl:leading-[1.3] rtl:tracking-normal"
+      className="mx-auto max-w-3xl text-center text-4xl font-medium leading-[1.1] tracking-tight text-[#0B1F1A] dark:text-white md:text-5xl lg:text-6xl rtl:leading-[1.3] rtl:tracking-normal"
     >
       {text.split(" ").map((word, i) => (
         <span
@@ -208,7 +208,7 @@ export default function Services() {
           className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16"
         >
           <div className="flex flex-col justify-center">
-            <h3 className="text-3xl font-bold leading-tight text-[#0B1F1A] dark:text-white lg:text-4xl rtl:leading-[1.35]">
+            <h3 className="text-3xl font-medium leading-tight text-[#0B1F1A] dark:text-white lg:text-4xl rtl:leading-[1.35]">
               {t(active.headline)}
             </h3>
             <p className="mt-5 text-base leading-relaxed text-[#0B1F1A]/65 dark:text-white/60 md:text-lg">
@@ -279,7 +279,7 @@ export default function Services() {
               <span className="text-[#0B7A56] dark:text-[#00E5A0]">
                 <Icon name={zone.icon} size={28} />
               </span>
-              <h3 className="text-xl font-bold text-[#0B1F1A] dark:text-white">
+              <h3 className="text-xl font-medium text-[#0B1F1A] dark:text-white">
                 {t(zone.title)}
               </h3>
               <p className="text-base leading-relaxed text-[#0B1F1A]/65 dark:text-white/60">

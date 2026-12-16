@@ -322,7 +322,7 @@ const SECTION_GROUP: Record<string, GroupKey> = {
 };
 
 export default function Navbar() {
-  const { lang, t } = useLang();
+  const { lang, setLang, t } = useLang();
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const reduce = useReducedMotion();
@@ -561,17 +561,20 @@ export default function Navbar() {
             >
               {(
                 [
-                  { code: "EN", href: enHref, current: !isAr },
-                  { code: "AR", href: arHref, current: isAr },
+                  { code: "EN", lang: "en", current: !isAr },
+                  { code: "AR", lang: "ar", current: isAr },
                 ] as const
               ).map((o) => (
-                <Link
+                <button
                   key={o.code}
-                  href={o.href}
+                  type="button"
                   role="menuitem"
                   aria-current={o.current ? "true" : undefined}
-                  onClick={() => setLangOpen(false)}
-                  className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${rowHover} ${
+                  onClick={() => {
+                    setLang(o.lang);
+                    setLangOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${rowHover} ${
                     o.current ? "font-medium" : ""
                   } ${titleColor}`}
                 >
@@ -580,6 +583,7 @@ export default function Navbar() {
                       {o.code}
                     </span>
                   </span>
+
                   {o.current && (
                     <svg
                       width="13"
@@ -594,7 +598,7 @@ export default function Navbar() {
                       <path d="M5 13l4 4L19 7" />
                     </svg>
                   )}
-                </Link>
+                </button>
               ))}
             </div>
           </motion.div>
