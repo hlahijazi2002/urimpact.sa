@@ -919,13 +919,13 @@ export default function Navbar() {
               >
                 <div className="flex h-4 w-5 flex-col justify-between">
                   <span
-                    className={`block h-0.5 origin-center bg-current transition-all duration-300 ${menuOpen ? "translate-y-[7px] rotate-45" : ""}`}
+                    className={`block h-0.5 origin-center bg-current transition-all duration-300 ${menuOpen ? "translate-y-[7px]  " : ""}`}
                   />
                   <span
                     className={`block h-0.5 bg-current transition-all duration-200 ${menuOpen ? "scale-x-0 opacity-0" : ""}`}
                   />
                   <span
-                    className={`block h-0.5 origin-center bg-current transition-all duration-300 ${menuOpen ? "-translate-y-[7px] -rotate-45" : ""}`}
+                    className={`block h-0.5 origin-center bg-current transition-all duration-300 ${menuOpen ? "-translate-y-[7px] - " : ""}`}
                   />
                 </div>
               </button>

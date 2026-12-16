@@ -28,22 +28,26 @@ const TILES: {
   image: string;
   position: string;
 }[] = [
-  { key: "mission", icon: "decarb-rec", image: "/hero-poster.jpg", position: "50% 60%" },
-  { key: "vision", icon: "emission-map", image: "/riyadh-hero-poster.jpg", position: "50% 40%" },
+  {
+    key: "mission",
+    icon: "decarb-rec",
+    image: "/hero-poster.jpg",
+    position: "50% 60%",
+  },
+  {
+    key: "vision",
+    icon: "emission-map",
+    image: "/riyadh-hero-poster.jpg",
+    position: "50% 40%",
+  },
 ];
 
 function Cube() {
   return (
-    <span className="relative flex h-3 w-3 items-center justify-center">
-      <span
-        aria-hidden="true"
-        className="absolute h-[18px] w-[18px] rotate-45 rounded-[3px] border border-[#0E7A55]/50 dark:border-[#2FF0B0]/50"
-      />
-      <span
-        aria-hidden="true"
-        className="block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_12px_rgba(0,229,160,0.6)]"
-      />
-    </span>
+    <span
+      aria-hidden="true"
+      className="block h-2.5 w-2.5   rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF]"
+    />
   );
 }
 

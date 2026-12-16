@@ -30,29 +30,10 @@ const UI = {
 
 function Cube() {
   return (
-    <span className="relative flex h-3 w-3 items-center justify-center">
-      <motion.span
-        aria-hidden="true"
-        className="absolute h-[18px] w-[18px] rounded-[3px] border border-[#0E7A55]/50"
-        animate={{
-          rotate: [45, 225],
-          scale: [0.9, 1.2, 0.9],
-          opacity: [0.7, 0.2, 0.7],
-        }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.span
-        aria-hidden="true"
-        className="block h-2.5 w-2.5 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_12px_rgba(0,229,160,0.6)]"
-        animate={{ rotate: [45, 135, 225] }}
-        transition={{
-          duration: 3.2,
-          repeat: Infinity,
-          ease: "easeInOut",
-          repeatType: "reverse",
-        }}
-      />
-    </span>
+    <span
+      aria-hidden="true"
+      className="block h-2.5 w-2.5   rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF]"
+    />
   );
 }
 
