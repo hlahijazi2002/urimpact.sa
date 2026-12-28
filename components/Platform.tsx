@@ -347,7 +347,7 @@ export default function Platform() {
           transition={{ duration: 0.6 }}
           className="mb-6 flex items-center gap-4"
         >
-          <Cube reduce={reduce} />
+          <Cube />
           <span className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#4A4A4A] dark:text-[#F2FBF7]/60 rtl:font-sans rtl:tracking-normal">
             {t(pl.sectionLabel)}
           </span>
