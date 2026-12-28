@@ -151,26 +151,12 @@ const UI = {
   swipe: { en: "Swipe to explore", ar: "اسحب للتنقل" },
 };
 
-function Cube({ reduce }: { reduce: boolean }) {
+function Cube() {
   return (
-    <span className="relative flex h-3 w-3 items-center justify-center">
-      <motion.span
-        aria-hidden="true"
-        className="absolute h-[18px] w-[18px] rounded-[3px] border border-[#0E7A55]/50 dark:border-[#2FF0B0]/50"
-        animate={
-          reduce
-            ? undefined
-            : { rotate: [45, 225], scale: [0.9, 1.2, 0.9], opacity: [0.7, 0.2, 0.7] }
-        }
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.span
-        aria-hidden="true"
-        className="block h-2.5 w-2.5 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_14px_rgba(0,229,160,0.7)]"
-        animate={reduce ? undefined : { rotate: [45, 135, 225] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut", repeatType: "reverse" }}
-      />
-    </span>
+    <span
+      aria-hidden="true"
+      className="block h-2.5 w-2.5   rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF]"
+    />
   );
 }
 
@@ -384,7 +370,10 @@ export default function DashboardShowcase() {
                       aria-hidden="true"
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
-                      transition={{ duration: AUTOPLAY_MS / 1000, ease: "linear" }}
+                      transition={{
+                        duration: AUTOPLAY_MS / 1000,
+                        ease: "linear",
+                      }}
                       style={{ transformOrigin: isAr ? "100% 50%" : "0% 50%" }}
                       className="absolute inset-x-0 bottom-0 h-[3px] bg-[#04130D]/35"
                     />

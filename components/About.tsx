@@ -1,184 +1,198 @@
 "use client";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import { useLang } from "../context/LangContext";
-import { content } from "../data/content";
-import { Icon } from "../data/icons";
-import type { IconName } from "../data/icons";
+import { Section, Head, Reveal, type L } from "./ui";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
-type L = { en: string; ar: string };
-
-/* Better moved to data/content */
-const FOUNDER = {
+// فيديو المدير: ملف بمجلد /public، أو رابط YouTube من نوع https://www.youtube.com/embed/VIDEO_ID
+const VIDEO_SRC = "/ceo-video.mp4";
+const LINKEDIN = "https://www.linkedin.com/in/bassam-aldelewy-75b217141/";
+const COPY = {
+  eyebrow: { en: "About", ar: "من نحن" } as L,
+  heading: { en: "Why we started URIMPACT.", ar: "لماذا أسسنا URIMPACT." } as L,
+  accent: { en: "started URIMPACT.", ar: "أسسنا URIMPACT." } as L,
+  body: {
+    en: "URIMPACT is a sustainability intelligence platform helping organizations accelerate their transition toward responsible, resilient, and low-carbon operations.",
+    ar: "URIMPACT منصة ذكاء استدامة تساعد المؤسسات على تسريع انتقالها نحو عمليات مسؤولة ومرنة ومنخفضة الكربون.",
+  } as L,
   quote: {
-    en: "We started URIMPACT because Saudi businesses deserve sustainability tools built for their reality — not adapted from somewhere else.",
-    ar: "أسسنا URIMPACT لأن الشركات السعودية تستحق أدوات استدامة مبنية لواقعها، مو مجرد أدوات مستوردة.",
+    en: "“We started URIMPACT because Saudi businesses deserve sustainability tools built for their reality — not adapted from somewhere else.”",
+    ar: "«أسسنا URIMPACT لأن الشركات السعودية تستحق أدوات استدامة مبنية لواقعها، وليست مستوردة من مكان آخر.»",
   } as L,
   name: { en: "Bassam Aldelewy", ar: "بسام الدليوي" } as L,
   role: { en: "Founder & CEO", ar: "المؤسس والرئيس التنفيذي" } as L,
-  photo: "/bassam-ceo.webp",
-  linkedin: "https://www.linkedin.com/in/bassam-aldelewy-75b217141/",
+  li: { en: "View on LinkedIn", ar: "عرض على LinkedIn" } as L,
+  watch: { en: "Watch the video", ar: "شاهد الفيديو" } as L,
+  sec: { en: "30 seconds", ar: "30 ثانية" } as L,
+  close: { en: "Close", ar: "إغلاق" } as L,
+  mk: { en: "Our mission", ar: "رسالتنا" } as L,
+  mv: {
+    en: "To simplify sustainability transformation through intelligent technology and measurable environmental impact.",
+    ar: "تبسيط التحول نحو الاستدامة عبر التقنية الذكية والأثر البيئي القابل للقياس.",
+  } as L,
+  vk: { en: "Our vision", ar: "رؤيتنا" } as L,
+  vv: {
+    en: "To become the leading sustainability operating system for enterprises across the Middle East and beyond.",
+    ar: "أن نصبح نظام التشغيل الرائد للاستدامة للمؤسسات في الشرق الأوسط وخارجه.",
+  } as L,
 };
-
-const TILES: {
-  key: "mission" | "vision";
-  icon: IconName;
-  image: string;
-  position: string;
-}[] = [
-  { key: "mission", icon: "decarb-rec", image: "/hero-poster.jpg", position: "50% 60%" },
-  { key: "vision", icon: "emission-map", image: "/riyadh-hero-poster.jpg", position: "50% 40%" },
-];
-
-function Cube() {
-  return (
-    <span className="relative flex h-3 w-3 items-center justify-center">
-      <span
-        aria-hidden="true"
-        className="absolute h-[18px] w-[18px] rotate-45 rounded-[3px] border border-[#0E7A55]/50 dark:border-[#2FF0B0]/50"
-      />
-      <span
-        aria-hidden="true"
-        className="block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_12px_rgba(0,229,160,0.6)]"
-      />
-    </span>
-  );
-}
 
 export default function About() {
   const { lang, t } = useLang();
-  const reduce = !!useReducedMotion();
-  const isAr = lang === "ar";
-  const a = content.about;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const youtube = VIDEO_SRC.includes("youtube.com");
 
-  const fade = {
-    initial: { opacity: 0, y: reduce ? 0 : 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-8%" },
-  } as const;
+  const openVideo = () => {
+    setPlaying(true);
+    dialog.current?.showModal();
+  };
 
   return (
-    <div
-      id="about"
-      role="region"
-      aria-label={t(a.headline)}
-      dir={isAr ? "rtl" : "ltr"}
-      className="relative bg-[#F5F5F3] py-16 dark:bg-[#050D0A] md:py-24"
-    >
-      <div className="container-main">
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
-          <motion.div
-            {...fade}
-            transition={{ duration: 0.7, ease }}
-            className="lg:col-span-5 lg:sticky lg:top-28"
-          >
-            <div className="mb-6 flex items-center gap-4">
-              <Cube />
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#4A4A4A] dark:text-[#F2FBF7]/60 rtl:font-sans rtl:tracking-normal">
-                {t(a.sectionLabel)}
-              </span>
-            </div>
-            <h2 className="text-4xl font-medium leading-[1.12] text-[#141414] dark:text-[#F2FBF7] md:text-5xl rtl:leading-[1.35] ltr:tracking-tight">
-              {t(a.headline)}
-            </h2>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-[#4A4A4A] dark:text-[#F2FBF7]/65 md:text-lg">
-              {t(a.body)}
-            </p>
-          </motion.div>
-
-          <div className="grid gap-4 sm:grid-cols-2 sm:grid-rows-2 lg:col-span-7">
-            <motion.figure
-              {...fade}
-              transition={{ duration: 0.8, ease }}
-              className="group relative min-h-[420px] overflow-hidden rounded-3xl bg-[#0B1F1A] sm:row-span-2 sm:min-h-[520px]"
-            >
-              <Image
-                src={FOUNDER.photo}
-                alt={t(FOUNDER.name)}
-                fill
-                sizes="(min-width: 1024px) 28vw, (min-width: 640px) 45vw, 100vw"
-                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#050D0A]/90 via-[#050D0A]/25 to-transparent"
-              />
-              <figcaption className="absolute inset-x-0 bottom-0 p-6">
-                <blockquote className="text-base font-medium leading-relaxed text-[#F2FBF7] rtl:leading-[1.7]">
-                  {t(FOUNDER.quote)}
-                </blockquote>
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0 text-sm">
-                    <div className="font-semibold text-[#F2FBF7]">
-                      {t(FOUNDER.name)}
-                    </div>
-                    <div className="text-[#F2FBF7]/65">{t(FOUNDER.role)}</div>
-                  </div>
+    <Section id="about" label={t(COPY.heading)}>
+      <div className="mx-auto max-w-[1170px]">
+        <Head
+          eyebrow={t(COPY.eyebrow)}
+          heading={t(COPY.heading)}
+          accent={t(COPY.accent)}
+          body={t(COPY.body)}
+        />
+        <div className="-mx-2 mt-10 grid grid-cols-1 gap-4 sm:mx-0 md:mt-14 lg:grid-cols-[3fr_2fr]">
+          <Reveal>
+            <div className="flex h-full flex-col justify-between gap-10 rounded-3xl bg-white p-6 sm:gap-14 sm:p-7 md:p-11">
+              <blockquote className="max-w-[540px] text-[26px] font-medium leading-[1.25] tracking-[-0.02em] sm:text-3xl sm:leading-[1.2] md:text-4xl rtl:leading-[1.5] rtl:tracking-normal">
+                {t(COPY.quote)}
+              </blockquote>
+              <div className="flex flex-col items-start gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
+                <Image
+                  src="/bassam-ceo.webp"
+                  alt={t(COPY.name)}
+                  width={176}
+                  height={208}
+                  className="h-[128px] w-[104px] rounded-xl object-cover sm:h-[208px] sm:w-[176px]"
+                />
+                <div className="sm:max-w-[170px]">
+                  <p className="text-2xl font-medium leading-tight">
+                    {t(COPY.name)}
+                  </p>
+                  <p className="mt-2 text-base text-[#021C3D]/65">
+                    {t(COPY.role)}
+                  </p>
                   <a
-                    href={FOUNDER.linkedin}
+                    href={LINKEDIN}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#F2FBF7]/15 text-[#F2FBF7] ring-1 ring-[#F2FBF7]/30 backdrop-blur-md transition-colors duration-300 hover:bg-[#00E5A0] hover:text-[#04130D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2FF0B0]"
+                    className="mt-3 inline-block text-[15px] font-medium text-[#00804D] underline underline-offset-4"
                   >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z" />
-                      <circle cx="4" cy="4" r="2" />
-                    </svg>
+                    {t(COPY.li)}
                   </a>
                 </div>
-              </figcaption>
-            </motion.figure>
-
-            {TILES.map((tile, i) => {
-              const data = a[tile.key];
-              return (
-                <motion.div
-                  key={tile.key}
-                  {...fade}
-                  transition={{ duration: 0.8, delay: 0.1 + i * 0.1, ease }}
-                  className="group relative min-h-[250px] overflow-hidden rounded-3xl bg-[#0B1F1A]"
+                <button
+                  type="button"
+                  onClick={openVideo}
+                  aria-haspopup="dialog"
+                  className="group flex w-full items-center gap-4 border-t border-[#DDE3D5] pt-5 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00804D] sm:ms-auto sm:w-auto sm:border-t-0 sm:pt-0"
                 >
-                  <Image
-                    src={tile.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 28vw, (min-width: 640px) 45vw, 100vw"
-                    quality={65}
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
-                    style={{ objectPosition: tile.position }}
-                  />
-                  <div
+                  <span
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#050D0A]/90 via-[#050D0A]/45 to-[#050D0A]/10"
-                  />
-                  <div className="absolute inset-0 flex flex-col justify-between p-6">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2FBF7]/15 text-[#F2FBF7] ring-1 ring-[#F2FBF7]/25 backdrop-blur-md">
-                      <Icon name={tile.icon} size={20} />
+                    className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-[#DBE64C] text-[#021C3D] transition-transform group-hover:scale-105"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="rtl:-scale-x-100"
+                    >
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </span>
+                  <span className="text-base font-medium leading-snug">
+                    {t(COPY.watch)}
+                    <span className="block text-sm font-normal text-[#021C3D]/55">
+                      {t(COPY.sec)}
                     </span>
-                    <div>
-                      <h3 className="text-lg font-semibold text-[#F2FBF7]">
-                        {t(data.label)}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#F2FBF7]/80">
-                        {t(data.text)}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </Reveal>
+          <div className="grid gap-4">
+            {[
+              { k: COPY.mk, v: COPY.mv, s: "bg-[#00804D]" },
+              { k: COPY.vk, v: COPY.vv, s: "bg-[#021C3D]" },
+            ].map((c, i) => (
+              <Reveal key={i} delay={0.1 * (i + 1)}>
+                {/* text-[#fff] لأنه الثيم الفاتح بقلب text-white لغامق */}
+                <div
+                  className={`flex h-full flex-col justify-between gap-10 rounded-3xl p-6 text-[#fff] sm:gap-14 sm:p-8 ${c.s}`}
+                >
+                  <span className="text-xl font-medium">{t(c.k)}</span>
+                  <p className="text-[26px] font-medium leading-tight tracking-tight">
+                    {t(c.v)}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </div>
-    </div>
+
+      {/* نافذة الفيديو: بتتسكر بزر ✕ أو Esc أو الضغط برّا */}
+      <dialog
+        ref={dialog}
+        aria-label={t(COPY.watch)}
+        onClose={() => setPlaying(false)}
+        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+        className="m-auto w-[min(92vw,960px,calc((95vh-76px)*16/9))] max-w-none overflow-hidden rounded-3xl bg-[#021C3D] p-0 text-[#fff] backdrop:bg-[#021C3D]/80"
+      >
+        <div className="flex h-[76px] items-center justify-between gap-4 px-6">
+          <p className="text-lg font-semibold">
+            {t(COPY.name)}
+            {lang === "ar" ? "،" : ","} {t(COPY.role)}
+          </p>
+          <button
+            type="button"
+            aria-label={t(COPY.close)}
+            onClick={() => dialog.current?.close()}
+            className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#fff]/10 transition-colors hover:bg-[#fff]/20"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+          </button>
+        </div>
+        {playing && (
+          <div className="aspect-video bg-black">
+            {youtube ? (
+              <iframe
+                src={`${VIDEO_SRC}?autoplay=1`}
+                title={t(COPY.watch)}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full"
+              />
+            ) : (
+              <video
+                src={VIDEO_SRC}
+                controls
+                autoPlay
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            )}
+          </div>
+        )}
+      </dialog>
+    </Section>
   );
 }

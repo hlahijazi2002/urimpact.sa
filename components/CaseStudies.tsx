@@ -69,23 +69,12 @@ function RevealHeading({ text, reduce }: { text: string; reduce: boolean }) {
     </h2>
   );
 }
-
 function Cube() {
   return (
-    <span className="relative flex h-3 w-3 items-center justify-center">
-      <motion.span
-        aria-hidden="true"
-        className="absolute h-[18px] w-[18px] rounded-[3px] border border-[#2FF0B0]/50"
-        animate={{ rotate: [45, 225], scale: [0.9, 1.2, 0.9], opacity: [0.7, 0.2, 0.7] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.span
-        aria-hidden="true"
-        className="block h-2.5 w-2.5 rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] shadow-[0_0_14px_rgba(0,229,160,0.7)]"
-        animate={{ rotate: [45, 135, 225] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut", repeatType: "reverse" }}
-      />
-    </span>
+    <span
+      aria-hidden="true"
+      className="block h-2.5 w-2.5   rounded-[2px] bg-gradient-to-br from-[#00E5A0] to-[#00C2FF]"
+    />
   );
 }
 
@@ -130,7 +119,11 @@ function Hub({ isAr, reduce }: { isAr: boolean; reduce: boolean }) {
               stroke="rgba(242,251,247,0.45)"
               strokeWidth="1"
               initial={{ fillOpacity: 0.12 }}
-              animate={reduce ? { fillOpacity: 0.2 } : { fillOpacity: [0.12, 0.5, 0.12] }}
+              animate={
+                reduce
+                  ? { fillOpacity: 0.2 }
+                  : { fillOpacity: [0.12, 0.5, 0.12] }
+              }
               transition={{
                 duration: 2.4,
                 delay: i * 0.6,
@@ -225,7 +218,10 @@ export default function CaseStudies() {
 
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => setActive((p) => (p + 1) % total), AUTOPLAY_MS);
+    const id = setInterval(
+      () => setActive((p) => (p + 1) % total),
+      AUTOPLAY_MS,
+    );
     return () => clearInterval(id);
   }, [running, total]);
 
@@ -279,7 +275,12 @@ export default function CaseStudies() {
         aria-hidden="true"
         className="absolute inset-0"
         animate={reduce ? undefined : { scale: [1, 1.07] }}
-        transition={{ duration: 26, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
+        transition={{
+          duration: 26,
+          repeat: Infinity,
+          repeatType: "reverse",
+          ease: "easeInOut",
+        }}
       >
         <Image
           src={BACKGROUND}
@@ -301,7 +302,9 @@ export default function CaseStudies() {
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-40"
-        style={{ background: "linear-gradient(to top, rgba(5,13,10,0.9), transparent)" }}
+        style={{
+          background: "linear-gradient(to top, rgba(5,13,10,0.9), transparent)",
+        }}
       />
 
       <div className="container-main relative">
@@ -379,8 +382,13 @@ export default function CaseStudies() {
                         key={active}
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
-                        transition={{ duration: AUTOPLAY_MS / 1000, ease: "linear" }}
-                        style={{ transformOrigin: isAr ? "100% 50%" : "0% 50%" }}
+                        transition={{
+                          duration: AUTOPLAY_MS / 1000,
+                          ease: "linear",
+                        }}
+                        style={{
+                          transformOrigin: isAr ? "100% 50%" : "0% 50%",
+                        }}
                         className="absolute inset-x-0 bottom-0 h-[3px] bg-[#2FF0B0]"
                       />
                     )}
@@ -440,7 +448,10 @@ export default function CaseStudies() {
 
                   <Hub isAr={isAr} reduce={reduce || !on} />
 
-                  <div className="relative hidden h-full lg:block" aria-hidden="true">
+                  <div
+                    className="relative hidden h-full lg:block"
+                    aria-hidden="true"
+                  >
                     <div className="absolute start-0 top-1/2 h-px w-1/2 bg-[#F2FBF7]/25" />
                     <div className="absolute inset-y-[calc(25%-6px)] start-1/2 w-px bg-[#F2FBF7]/25" />
                     <div className="absolute end-0 top-[calc(25%-6px)] h-px w-1/2 bg-[#F2FBF7]/25" />

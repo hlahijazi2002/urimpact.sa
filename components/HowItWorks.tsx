@@ -1,144 +1,94 @@
 "use client";
-import { motion } from "framer-motion";
 import { useLang } from "../context/LangContext";
-import { content } from "../data/content";
+import { Panel, Head, Reveal, type L } from "./ui";
 
-// One step — darkens/lights up automatically in sequence
-// the moment the section comes into view (no scroll-tracking needed).
-function StepCard({
-  step,
-  index,
-  total,
-  isAr,
-}: {
-  step: {
-    num: string;
-    title: { en: string; ar: string };
-    desc: { en: string; ar: string };
-  };
-  index: number;
-  total: number;
-  isAr: boolean;
-}) {
-  const { t } = useLang();
-
-  return (
-    <motion.div
-      initial={{ opacity: 0.3 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.4, delay: index * 0.35 }}
-      className={`relative group text-center ${isAr ? "text-right lg:text-right" : ""}`}
-    >
-      <div className="relative flex justify-center mb-6">
-        <motion.div
-          initial={{
-            borderColor: "rgba(0,229,160,0.15)",
-            boxShadow: "0 0 0px rgba(0,229,160,0)",
-          }}
-          whileInView={{
-            borderColor: "rgba(0,229,160,0.7)",
-            boxShadow: "0 0 24px rgba(0,229,160,0.35)",
-          }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.4, delay: index * 0.35 }}
-          className="relative w-16 h-16 rounded-2xl bg-[#0A1A14] border flex items-center justify-center"
-        >
-          <span className="text-[#00E5A0] font-black text-lg">{step.num}</span>
-        </motion.div>
-        {index < total - 1 && (
-          <div
-            className={`absolute top-1/2 ${isAr ? "left-0 -translate-x-full" : "right-0 translate-x-full"} -translate-y-1/2 hidden lg:flex items-center`}
-          >
-            <div className="w-8 h-px bg-[#00E5A0]/30" />
-            <div
-              className={`w-0 h-0 border-t-4 border-b-4 border-transparent ${isAr ? "border-r-4 border-r-[#00E5A0]/30 rotate-180" : "border-l-4 border-l-[#00E5A0]/30"}`}
-            />
-          </div>
-        )}
-      </div>
-
-      <h3 className="text-white font-bold text-lg mb-2">{t(step.title)}</h3>
-      <p className="text-white/40 text-sm leading-relaxed">{t(step.desc)}</p>
-    </motion.div>
-  );
-}
+const COPY = {
+  eyebrow: { en: "How it works", ar: "كيف تعمل" } as L,
+  heading: {
+    en: "From a pile of bills to a report you can sign.",
+    ar: "من كومة فواتير إلى تقرير تستطيع توقيعه.",
+  } as L,
+  accent: { en: "you can sign.", ar: "تستطيع توقيعه." } as L,
+  body: {
+    en: "Four steps. You do the first one. The platform does most of the rest, and you check everything before it counts.",
+    ar: "أربع خطوات. أنت تنفّذ الأولى، والمنصة تتولى معظم الباقي، وتراجع كل شيء قبل أن يُحتسب.",
+  } as L,
+};
+const STEPS: { t: L; b: L; m: string }[] = [
+  {
+    t: { en: "Upload", ar: "ارفع" },
+    b: {
+      en: "Drop in fuel receipts, electricity bills and invoices, or fill in our Excel template. The platform reads the numbers. You confirm them.",
+      ar: "أضف إيصالات الوقود وفواتير الكهرباء، أو املأ قالب إكسل. تقرأ المنصة الأرقام وتؤكدها أنت.",
+    },
+    m: "diesel_receipt_march.pdf\n→ 1,240 L diesel · Site: Jeddah plant",
+  },
+  {
+    t: { en: "Count", ar: "احسب" },
+    b: {
+      en: "Every litre and kilowatt-hour becomes tonnes of CO₂e, using GHG Protocol methods and local grid factors. Each figure is sorted into Scope 1, 2 or 3.",
+      ar: "يتحول كل لتر وكيلوواط ساعة إلى أطنان CO₂e وفق GHG Protocol ومعاملات الشبكة المحلية، ويُصنَّف ضمن النطاق 1 أو 2 أو 3.",
+    },
+    m: "1,240 L diesel\n→ 3.3 tCO₂e · Scope 1",
+  },
+  {
+    t: { en: "Cut", ar: "قلّل" },
+    b: {
+      en: "See which sites, fuels and suppliers matter most. Pick a target year and get a yearly reduction plan, with what each action costs and when it pays back.",
+      ar: "اعرف المواقع والوقود والموردين الأكثر تأثيراً. اختر سنة مستهدفة لتحصل على خطة خفض سنوية بتكلفة كل إجراء ومدة استرداده.",
+    },
+    m: "Swap 12 forklifts to electric\n→ −180 t/yr · pays back in 3.1 yrs",
+  },
+  {
+    t: { en: "Prove", ar: "أثبت" },
+    b: {
+      en: "Export reports for GRI, IFRS S1/S2 and CDP. Cover what you can't cut yet with trees we plant and check by satellite.",
+      ar: "صدّر تقارير GRI وIFRS S1/S2 وCDP، وعوّض ما لا تستطيع خفضه الآن بأشجار نزرعها ونتحقق منها بالأقمار الصناعية.",
+    },
+    m: "IFRS S2 climate report.pdf\n→ ready for review",
+  },
+];
 
 export default function HowItWorks() {
-  const { lang, t } = useLang();
-  const h = content.howItWorks;
-  const isAr = lang === "ar";
-
+  const { t } = useLang();
   return (
-    <section className="relative py-10 md:py-14 lg:py-16 bg-[#030A07] overflow-hidden">
-      {/* Background grid */}
-      <div
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `radial-gradient(circle, rgba(0,229,160,1) 1px, transparent 1px)`,
-          backgroundSize: "40px 40px",
-        }}
+    <Panel id="how-it-works" tone="navy" label={t(COPY.heading)}>
+      <Head
+        tone="navy"
+        eyebrow={t(COPY.eyebrow)}
+        heading={t(COPY.heading)}
+        accent={t(COPY.accent)}
+        body={t(COPY.body)}
       />
-
-      <div className="relative z-10 container-main">
-        {/* Header */}
-        <div className={`text-center mb-20 ${isAr ? "text-right" : ""}`}>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className={`flex items-center gap-3 mb-6 ${isAr ? "flex-row-reverse justify-end" : "justify-center"}`}
-          >
-            <span className="w-8 h-px bg-[#00E5A0]" />
-            <span className="text-[#00E5A0] text-sm font-semibold uppercase tracking-widest">
-              {t(h.sectionLabel)}
-            </span>
-            <span className="w-8 h-px bg-[#00E5A0]" />
-          </motion.div>
-          <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-4xl lg:text-5xl font-black text-white"
-          >
-            {t(h.headline)}
-          </motion.h2>
-        </div>
-
-        {/* Steps */}
-        <div className="relative">
-          {/* Connector line — dim base track */}
-          <div
-            className={`absolute top-16 left-0 right-0 h-px bg-white/10 hidden lg:block`}
-          />
-          {/* Connector line — fills in once, timed with the last step */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{
-              duration: 0.4 + (h.steps.length - 1) * 0.35,
-              ease: "linear",
-            }}
-            style={{ transformOrigin: isAr ? "right" : "left" }}
-            className="absolute top-16 left-0 right-0 h-px bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] hidden lg:block"
-          />
-
-          <div
-            className={`grid lg:grid-cols-5 gap-8 ${isAr ? "direction-rtl" : ""}`}
-          >
-            {h.steps.map((step, i) => (
-              <StepCard
-                key={i}
-                step={step}
-                index={i}
-                total={h.steps.length}
-                isAr={isAr}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+      <Reveal>
+        <ol className="mt-12 grid divide-y divide-[#fff]/10 border-t border-[#fff]/10 md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          {STEPS.map((s, i) => (
+            <li
+              key={i}
+              className="py-8 md:pe-6 lg:px-7 lg:first:ps-0 lg:last:pe-0"
+            >
+              <span
+                dir="ltr"
+                className={`flex h-10 w-10 items-center justify-center rounded-full font-mono text-xs ${i === 0 ? "bg-[#DBE64C] text-[#021C3D]" : "text-[#fff]/80 ring-1 ring-[#fff]/30"}`}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-6 text-3xl font-medium text-[#F6F7ED]">
+                {t(s.t)}
+              </h3>
+              <p className="mt-3 text-base leading-relaxed text-[#F6F7ED]/70">
+                {t(s.b)}
+              </p>
+              <p
+                dir="ltr"
+                className="mt-5 whitespace-pre-line text-left font-mono text-xs leading-relaxed text-[#7DDC8A] rtl:text-right"
+              >
+                {s.m}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
+    </Panel>
   );
 }
