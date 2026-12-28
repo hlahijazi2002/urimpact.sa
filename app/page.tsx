@@ -7,7 +7,7 @@ import HowItWorks from "@/components/HowItWorks";
 import Frameworks from "@/components/Frameworks";
 import NBS from "@/components/NBS";
 import DashboardShowcase from "@/components/Dashboardshowcase";
-import SatelliteComparison from "@/components/Satellitecomparison";
+import SatelliteComparison from "@/components/Comparison";
 import BusinessValue from "@/components/BusinessValue";
 import CaseStudies from "@/components/CaseStudies";
 import Publications from "@/components/Publications";
@@ -15,7 +15,17 @@ import About from "@/components/About";
 import Journey from "@/components/Journey";
 import Closing from "@/components/Closing";
 import Footer from "@/components/Footer";
-import Services from "@/components/Services";
+
+import WhyThisExists from "@/components/WhyThisExists";
+import Inside from "@/components/Inside";
+import BuiltToBeChecked from "@/components/BuiltToBeChecked";
+import AskYourData from "@/components/AskYourData";
+import Nature from "@/components/Nature";
+import Faq from "@/components/Faq";
+import Plans from "@/components/Plans";
+import Comparison from "@/components/Comparison";
+import Blog from "@/components/Blog";
+import WhoItsFor from "@/components/WhoItsFor";
 
 const Webinars = dynamic(() => import("@/components/Webinars"), {
   ssr: false,
@@ -23,19 +33,21 @@ const Webinars = dynamic(() => import("@/components/Webinars"), {
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#050D0A]">
+    <main className="min-h-screen bg-[#F6F7ED]">
       <Hero />
-      <GrowthLevers />
-      <Problem />
-      <Platform />
-      <CaseStudies />
-      <Services />
-      <DashboardShowcase />
-      <Webinars />
-      <Publications />
-      <SatelliteComparison />
-      <Frameworks />
+      <WhyThisExists />
+      <HowItWorks />
+      <Inside />
+      <BuiltToBeChecked />
+      <AskYourData />
+      <Nature />
+      <WhoItsFor />
+      <Plans />
+      <Comparison />
       <About />
+      <Webinars />
+      <Blog />
+      <Faq />
       <Closing />
       <Footer />
     </main>

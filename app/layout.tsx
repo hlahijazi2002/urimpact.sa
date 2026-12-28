@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { DM_Sans, Cairo } from "next/font/google";
+import { Noto_Naskh_Arabic } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { headers } from "next/headers";
 import Script from "next/script";
@@ -17,20 +19,15 @@ import {
   localizedAlternates,
 } from "@/lib/seo";
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  preload: true,
-});
-
-const cairo = Cairo({
+// اسم المتغير ضل --font-cairo عشان globals.css ما يحتاج تعديل
+const cairo = Noto_Naskh_Arabic({
   subsets: ["arabic"],
   variable: "--font-cairo",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: true,
 });
+
 const HOME = {
   en: {
     title: "URIMPACT | ESG & Carbon Accounting Software for Saudi Arabia",
@@ -191,7 +188,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${dmSans.variable} ${cairo.variable} font-sans antialiased`}
+        className={`${GeistSans.variable} ${GeistMono.variable} ${cairo.variable} font-sans antialiased`}
       >
         <ThemeProvider>
           <LangProvider initialLang={locale}>

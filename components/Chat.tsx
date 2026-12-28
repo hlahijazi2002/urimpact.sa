@@ -1,44 +1,45 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLang } from "../context/LangContext";
-import { useTheme } from "../context/ThemeContext";
-import Image from "next/image";
 
 type Message = { role: "user" | "assistant"; content: string };
+type L = { en: string; ar: string };
 
 const SUGGESTIONS = {
   en: [
-    "What is URIMPACT?",
-    "How does GHG emissions tracking work?",
-    "What ESG frameworks do you support?",
-    "Tell me about your NBS solutions",
-    "How can I book a demo?",
+    "What are Scope 1, 2 and 3?",
+    "Which reports can we produce?",
+    "Do we need clean data to start?",
+    "كيف تعمل قراءة الفواتير؟",
   ],
   ar: [
-    "ما هو URIMPACT؟",
-    "كيف يعمل تتبع انبعاثات الغازات الدفيئة؟",
-    "ما هي معايير ESG التي تدعمونها؟",
-    "أخبرني عن حلول NBS",
-    "كيف أحجز عرضاً تجريبياً؟",
+    "ما هي النطاقات 1 و2 و3؟",
+    "ما التقارير التي يمكننا إصدارها؟",
+    "هل نحتاج بيانات نظيفة للبدء؟",
+    "How does bill reading work?",
   ],
 };
 
 const UI = {
-  title: { en: "URIMPACT Assistant", ar: "مساعد URIMPACT" },
-  subtitle: { en: "Sustainability AI", ar: "ذكاء اصطناعي للاستدامة" },
-  online: { en: "Online", ar: "متصل" },
-  placeholder: {
-    en: "Ask about sustainability...",
-    ar: "اسألني عن الاستدامة...",
+  title: { en: "Ask about sustainability", ar: "اسأل عن الاستدامة" },
+  subtitle: {
+    en: "AI assistant in English and Arabic",
+    ar: "مساعد ذكي بالعربية والإنجليزية",
   },
-  send: { en: "Send", ar: "إرسال" },
-  typing: { en: "Typing...", ar: "يكتب..." },
-  empty: {
-    en: "Ask me anything about URIMPACT's sustainability platform.",
-    ar: "اسألني أي شيء عن منصة URIMPACT للاستدامة.",
+  heading: { en: "What would you like to know?", ar: "ماذا تود أن تعرف؟" },
+  intro: {
+    en: "Ask about carbon, ESG reporting or how URIMPACT works.",
+    ar: "اسأل عن الكربون وتقارير ESG أو كيف تعمل URIMPACT.",
   },
-  tooltip: { en: "💬 Ask about sustainability!", ar: "💬 اسأل عن الاستدامة!" },
+  placeholder: { en: "Type your question", ar: "اكتب سؤالك" },
+  note: {
+    en: "AI can make mistakes. Check important answers.",
+    ar: "قد يخطئ الذكاء الاصطناعي. تحقق من الإجابات المهمة.",
+  },
+  send: { en: "Send message", ar: "إرسال" },
+  close: { en: "Close chat", ar: "إغلاق المحادثة" },
 };
 
 function renderMessageContent(text: string) {
@@ -76,7 +77,7 @@ function renderMessageContent(text: string) {
         target="_blank"
         rel="noopener noreferrer"
         dir="ltr"
-        className="underline font-semibold break-all"
+        className="break-all font-semibold underline"
       >
         {matched}
       </a>,
@@ -91,38 +92,57 @@ function renderMessageContent(text: string) {
 
   return parts;
 }
+
+function Sparkle() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M10 5l1.9 6.1L18 13l-6.1 1.9L10 21l-1.9-6.1L2 13l6.1-1.9z" />
+      <path d="M18.5 2l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
+    </svg>
+  );
+}
+
 export default function Chat() {
   const { lang } = useLang();
-  const { theme } = useTheme();
+  const pathname = usePathname();
   const isAr = lang === "ar";
-  const isDark = theme === "dark";
+  const t = (o: L) => (isAr ? o.ar : o.en);
   const [isOpen, setIsOpen] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(false);
+  const [atHero, setAtHero] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Show tooltip after 4s if chat is closed
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!isOpen) setShowTooltip(true);
-    }, 4000);
-    return () => clearTimeout(timer);
+    const check = () =>
+      setAtHero(!!document.getElementById("hero") && window.scrollY < 200);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isLoading]);
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || isLoading) return;
-    setShowSuggestions(false);
-    setShowTooltip(false);
 
     const userMsg: Message = { role: "user", content: text };
     const updated = [...messages, userMsg];
@@ -150,270 +170,196 @@ export default function Chat() {
     }
   };
 
-  const t = (obj: { en: string; ar: string }) => (isAr ? obj.ar : obj.en);
-
-  // Theme classes
-  const windowBg = isDark
-    ? "bg-[#0A1A14] border-[#00E5A0]/15"
-    : "bg-white border-gray-200";
-  const headerBg = isDark
-    ? "bg-[#0D2018] border-[#00E5A0]/10"
-    : "bg-gray-50 border-gray-100";
-  const bodyBg = isDark ? "bg-[#050D0A]" : "bg-gray-50";
-  const inputBg = isDark
-    ? "bg-[#0A1A14] border-[#00E5A0]/20 text-white placeholder-white/30 focus:border-[#00E5A0]/50"
-    : "bg-white border-gray-200 text-gray-800 placeholder-gray-400 focus:border-[#00E5A0]/60";
-  const userBubble =
-    "bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A]";
-  const aiBubble = isDark
-    ? "bg-white/5 border border-white/10 text-white/85"
-    : "bg-white border border-gray-200 text-gray-700";
-  const closeBtnC = isDark
-    ? "text-white/40 hover:text-white"
-    : "text-gray-400 hover:text-gray-700";
-  const suggBg = isDark
-    ? "bg-white/5 border-white/10 text-white/60 hover:border-[#00E5A0]/40 hover:text-white"
-    : "bg-gray-100 border-gray-200 text-gray-600 hover:border-[#00E5A0]/50 hover:text-gray-900";
-  const emptyText = isDark ? "text-white/30" : "text-gray-400";
-  const footerBg = isDark
-    ? "bg-[#0D2018] border-[#00E5A0]/10"
-    : "bg-gray-50 border-gray-100";
-
   return (
     <div
-      className="fixed bottom-6 right-6 z-[999] flex flex-col items-end"
       dir="ltr"
+      className="fixed bottom-4 right-4 z-[999] sm:bottom-5 sm:right-5"
     >
-      {/* Tooltip */}
-      <AnimatePresence>
-        {showTooltip && !isOpen && (
+      <AnimatePresence mode="wait" initial={false}>
+        {isOpen ? (
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            className={`mb-3 px-4 py-2 rounded-xl shadow-xl text-xs font-semibold border ${
-              isDark
-                ? "bg-[#0A1A14] text-[#00E5A0] border-[#00E5A0]/20"
-                : "bg-white text-[#00796B] border-gray-200"
-            }`}
-          >
-            {t(UI.tooltip)}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Chat window */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 16 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className={`mb-4 w-[340px] h-[500px] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.25)] flex flex-col overflow-hidden border ${windowBg}`}
+            key="window"
+            role="dialog"
+            aria-label={t(UI.title)}
             dir={isAr ? "rtl" : "ltr"}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="flex h-[min(585px,calc(100dvh-40px))] w-[408px] max-w-[calc(100vw-40px)] origin-bottom-right flex-col overflow-hidden rounded-[20px] bg-white text-[#021C3D] shadow-[0_24px_60px_rgba(2,28,61,0.3)]"
           >
-            {/* Header */}
-            <div
-              className={`flex items-center justify-between px-4 py-3 border-b ${headerBg}`}
-            >
-              <div className={`flex items-center gap-3 `}>
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#dff5ee] to-[#c0e6f1] flex items-center justify-center text-sm flex-shrink-0">
-                  <Image src="/logo.png" alt="logo" height={21} width={16} />
-                </div>
-                <div className={isAr ? "text-right" : ""}>
-                  <p
-                    className={`text-xs font-bold ${isDark ? "text-white" : "text-gray-800"}`}
-                  >
-                    {t(UI.title)}
-                  </p>
-                  <div
-                    className={`flex items-center gap-1 ${isAr ? "flex-row-reverse justify-end" : ""}`}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#00E5A0] animate-pulse" />
-                    <span className="text-[9px] text-[#00E5A0] font-bold uppercase tracking-widest">
-                      {t(UI.online)}
-                    </span>
-                  </div>
-                </div>
+            <div className="flex items-center gap-3 border-b border-[#DDE3D5] px-5 py-4">
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#00804D] text-[#fff]">
+                <Sparkle />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-base font-medium leading-tight">
+                  {t(UI.title)}
+                </p>
+                <p className="mt-0.5 text-sm text-[#021C3D]/65">
+                  {t(UI.subtitle)}
+                </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className={`p-1 transition-colors ${closeBtnC}`}
-                aria-label="Close chat window"
+                aria-label={t(UI.close)}
+                className="flex h-9 w-9 flex-none items-center justify-center rounded-full hover:bg-[#021C3D]/5"
               >
                 <svg
-                  width="16"
-                  height="16"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  aria-hidden="true"
                 >
-                  <path d="M18 6L6 18M6 6l12 12" />
+                  <path d="M4 4l16 16M20 4L4 20" />
                 </svg>
               </button>
             </div>
 
-            {/* Messages */}
             <div
               ref={scrollRef}
-              className={`flex-1 overflow-y-auto p-4 space-y-3 ${bodyBg}`}
+              aria-live="polite"
+              className="flex-1 space-y-3 overflow-y-auto bg-[#F6F7ED] p-5"
             >
-              {messages.length === 0 && (
-                <div className="h-full flex flex-col items-center justify-center text-center px-4">
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#00E5A0]/20 to-[#00C2FF]/20 border border-[#00E5A0]/20 flex items-center justify-center text-2xl mb-3">
-                    <Image src="/logo.png" alt="logo" height={28} width={23} />
-                  </div>
-                  <p className={`text-xs leading-relaxed ${emptyText}`}>
-                    {t(UI.empty)}
+              {messages.length === 0 ? (
+                <>
+                  <p className="max-w-[250px] pt-1 text-[32px] font-medium leading-[1.1] tracking-tight">
+                    {t(UI.heading)}
                   </p>
-                </div>
+                  <p className="max-w-[250px] pb-3 text-[15px] leading-normal text-[#021C3D]/65">
+                    {t(UI.intro)}
+                  </p>
+                  {SUGGESTIONS[isAr ? "ar" : "en"].map((s) => {
+                    const rtl = /[\u0600-\u06FF]/.test(s);
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        dir={rtl ? "rtl" : "ltr"}
+                        onClick={() => sendMessage(s)}
+                        className="flex w-full items-center justify-between gap-3 rounded-[14px] border border-[#DDE3D5] bg-white px-4 py-3.5 text-start text-[15px] font-medium transition-colors hover:border-[#00804D]"
+                      >
+                        {s}
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          aria-hidden="true"
+                          className={`flex-none text-[#00804D] ${rtl ? "-scale-x-100" : ""}`}
+                        >
+                          <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                      </button>
+                    );
+                  })}
+                </>
+              ) : (
+                messages.map((m, i) => (
+                  <div
+                    key={i}
+                    className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      dir="auto"
+                      className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "bg-[#021C3D] text-[#fff]" : "bg-white ring-1 ring-[#DDE3D5]"}`}
+                    >
+                      {renderMessageContent(m.content)}
+                    </div>
+                  </div>
+                ))
               )}
 
-              {messages.map((m, i) => (
-                <div
-                  key={i}
-                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`px-3 py-2 rounded-2xl text-[13px] max-w-[85%] leading-relaxed ${
-                      m.role === "user"
-                        ? `${userBubble} rounded-tr-none`
-                        : `${aiBubble} rounded-tl-none`
-                    }`}
-                  >
-                    {renderMessageContent(m.content)}
-                  </div>
-                </div>
-              ))}
-
               {isLoading && (
-                <div
-                  className={`flex items-center gap-1.5 ${isAr ? "justify-end" : ""}`}
-                >
+                <div className="flex gap-1.5 py-2">
                   {[0, 1, 2].map((i) => (
                     <span
                       key={i}
-                      className="w-1.5 h-1.5 rounded-full bg-[#00E5A0]"
-                      style={{ animation: `bounce 1s infinite ${i * 0.15}s` }}
+                      className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#00804D]"
+                      style={{ animationDelay: `${i * 0.15}s` }}
                     />
                   ))}
                 </div>
               )}
-
-              {/* Suggestions */}
-              {showSuggestions && messages.length === 0 && (
-                <div className="space-y-2 mt-2">
-                  {SUGGESTIONS[isAr ? "ar" : "en"].map((s, i) => (
-                    <button
-                      key={i}
-                      onClick={() => sendMessage(s)}
-                      className={`w-full text-left px-3 py-2 rounded-xl border text-[11px] transition-all ${suggBg} ${isAr ? "text-right" : ""}`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
-            {/* Input */}
-            <div className={`px-3 py-3 border-t ${footerBg}`}>
-              <div className={`flex gap-2 ${isAr ? "flex-row-reverse" : ""}`}>
+            <div className="border-t border-[#DDE3D5] px-3 pb-3 pt-3">
+              <form
+                className="relative"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendMessage(input);
+                }}
+              >
                 <input
+                  autoFocus
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) =>
-                    e.key === "Enter" && !e.shiftKey && sendMessage(input)
-                  }
                   placeholder={t(UI.placeholder)}
-                  dir={isAr ? "rtl" : "ltr"}
-                  className={`flex-1 px-3 py-2 rounded-xl border text-xs outline-none transition-all ${inputBg}`}
+                  aria-label={t(UI.placeholder)}
+                  className="h-14 w-full rounded-full border border-[#DDE3D5] bg-[#F6F7ED] pe-16 ps-5 text-base outline-none focus:ring-2 focus:ring-[#00804D]/40"
                 />
                 <button
-                  onClick={() => sendMessage(input)}
+                  type="submit"
                   disabled={isLoading || !input.trim()}
-                  className="w-9 h-9 rounded-xl bg-gradient-to-r from-[#00E5A0] to-[#00C2FF] text-[#050D0A] flex items-center justify-center flex-shrink-0 disabled:opacity-40 hover:shadow-[0_0_16px_rgba(0,229,160,0.4)] transition-shadow"
-                  aria-label="Send message"
+                  aria-label={t(UI.send)}
+                  className="absolute end-1.5 top-1.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#00804D] text-[#fff] transition-colors disabled:bg-[#DDE1D0] disabled:text-[#021C3D]/60"
                 >
                   <svg
-                    width="14"
-                    height="14"
+                    width="16"
+                    height="16"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.5"
-                    className={isAr ? "rotate-180" : ""}
+                    strokeWidth="2.2"
+                    aria-hidden="true"
                   >
-                    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />
+                    <path d="M12 19V5M6 11l6-6 6 6" />
                   </svg>
                 </button>
-              </div>
+              </form>
+              <p className="mt-2.5 text-center text-[13px] text-[#021C3D]/60">
+                {t(UI.note)}
+              </p>
             </div>
           </motion.div>
+        ) : (
+          <motion.button
+            key="launcher"
+            type="button"
+            onClick={() => setIsOpen(true)}
+            aria-label={t(UI.title)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="group flex h-14 items-center rounded-full bg-white p-1 text-[#021C3D] shadow-[0_10px_30px_rgba(2,28,61,0.25)] ring-1 ring-[#DDE3D5]"
+          >
+            <span
+              className={`hidden sm:grid transition-[grid-template-columns,opacity] duration-500 ease-out group-hover:grid-cols-[1fr] group-hover:opacity-100 group-focus-visible:grid-cols-[1fr] group-focus-visible:opacity-100 motion-reduce:transition-none ${atHero ? "grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0"}`}
+            >
+              <span className="overflow-hidden whitespace-nowrap">
+                <span
+                  dir={isAr ? "rtl" : "ltr"}
+                  className="block pl-5 pr-4 text-base font-medium"
+                >
+                  {t(UI.title)}
+                </span>
+              </span>
+            </span>
+            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[#00804D] text-[#fff] transition-colors duration-300 group-hover:bg-[#021C3D] group-focus-visible:bg-[#021C3D]">
+              <Sparkle />
+            </span>
+          </motion.button>
         )}
       </AnimatePresence>
-
-      {/* Toggle button */}
-      <motion.button
-        onClick={() => {
-          setIsOpen(!isOpen);
-          setShowTooltip(false);
-        }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-14 h-14 rounded-full bg-gradient-to-br from-[#00E5A0] to-[#00C2FF] text-[#050D0A] shadow-[0_8px_30px_rgba(0,229,160,0.4)] flex items-center justify-center"
-        aria-label={isOpen ? "Close chat" : "Open chat"}
-      >
-        <AnimatePresence mode="wait">
-          {isOpen ? (
-            <motion.svg
-              key="close"
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            >
-              <path d="M18 6L6 18M6 6l12 12" />
-            </motion.svg>
-          ) : (
-            <motion.svg
-              key="chat"
-              initial={{ rotate: 90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: -90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            >
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </motion.svg>
-          )}
-        </AnimatePresence>
-      </motion.button>
-
-      <style jsx>{`
-        @keyframes bounce {
-          0%,
-          100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-4px);
-          }
-        }
-      `}</style>
     </div>
   );
 }

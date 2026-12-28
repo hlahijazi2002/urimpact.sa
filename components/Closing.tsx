@@ -1,317 +1,57 @@
 "use client";
-import { useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import {
-  motion,
-  useInView,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
 import { useLang } from "../context/LangContext";
-
-const ease = [0.22, 1, 0.36, 1] as const;
-
-/* Optional real photo of a snowy mountain (black & white works best).
-   Put it in /public and set the path; the generated mountains are then hidden. */
-const MOUNTAIN_IMAGE: string | null = "/hero-dunes.png";
+import { Arrow, Reveal, type L } from "./ui";
 
 const COPY = {
-  headline: {
-    en: "Start your journey to Net Zero.",
-    ar: "ابدأ رحلتك نحو الحياد الصفري.",
-  },
-  cta: { en: "Talk to our experts", ar: "تحدّث مع خبرائنا" },
+  eyebrow: { en: "See it with your own numbers", ar: "جرّبها بأرقامك" } as L,
+  heading: {
+    en: "Bring one electricity bill. Leave with your first emissions number.",
+    ar: "أحضر فاتورة كهرباء واحدة. وامضِ برقم انبعاثاتك الأول.",
+  } as L,
+  body: {
+    en: "In a 30-minute demo, we upload your bill, calculate the emissions and show you the report it feeds.",
+    ar: "في عرض مدته 30 دقيقة نرفع فاتورتك ونحسب الانبعاثات ونريك التقرير الذي تغذّيه.",
+  } as L,
+  demo: { en: "Book a demo", ar: "احجز عرضاً" } as L,
 };
-
-const W = 1440;
-const H = 600;
-
-function rng(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-type Pt = { x: number; y: number; peak: boolean };
-
-const lerpPt = (a: Pt, b: Pt, t: number) => ({
-  x: a.x + (b.x - a.x) * t,
-  y: a.y + (b.y - a.y) * t,
-});
-const poly = (pts: { x: number; y: number }[]) =>
-  pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-
-function makeMountains(seed: number, peaks: number, base: number, amp: number) {
-  const r = rng(seed);
-  const step = W / peaks;
-  const pts: Pt[] = [{ x: -40, y: base - amp * 0.1, peak: false }];
-
-  for (let i = 0; i < peaks; i++) {
-    pts.push({
-      x: i * step + (r() - 0.5) * step * 0.2,
-      y: base - amp * (0.05 + r() * 0.22),
-      peak: false,
-    });
-    pts.push({
-      x: i * step + step * 0.5 + (r() - 0.5) * step * 0.4,
-      y: base - amp * (0.5 + r() * 0.5),
-      peak: true,
-    });
-  }
-  pts.push({ x: W + 40, y: base - amp * 0.12, peak: false });
-
-  const body = `M -40,${H} L ${pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" L ")} L ${W + 40},${H} Z`;
-  const snow: string[] = [];
-  const shade: string[] = [];
-
-  pts.forEach((p, k) => {
-    if (!p.peak) return;
-    const left = pts[k - 1];
-    const right = pts[k + 1];
-    const a = lerpPt(p, left, 0.3 + r() * 0.14);
-    const b = lerpPt(p, right, 0.3 + r() * 0.14);
-    const m = {
-      x: p.x + (r() - 0.5) * 22,
-      y: p.y + (0.16 + r() * 0.12) * (base + amp * 0.3 - p.y),
-    };
-    snow.push(poly([p, a, m, b]));
-    shade.push(
-      poly([p, right, { x: p.x + (right.x - p.x) * 0.18, y: right.y + 34 }]),
-    );
-  });
-
-  return { body, snow, shade };
-}
-
-const LAYERS = [
-  {
-    id: "back",
-    ...makeMountains(3, 6, 330, 230),
-    top: "#6F9F95",
-    bottom: "#0B1C18",
-    topL: "#A9C7BE",
-    bottomL: "#EEF3F0",
-    opacity: 0.55,
-    from: "46%",
-    to: "2%",
-  },
-  {
-    id: "mid",
-    ...makeMountains(7, 5, 430, 270),
-    top: "#9CC0B6",
-    bottom: "#0A1713",
-    topL: "#7FA89C",
-    bottomL: "#EEF3F0",
-    opacity: 0.8,
-    from: "62%",
-    to: "-3%",
-  },
-  {
-    id: "front",
-    ...makeMountains(19, 4, 530, 320),
-    top: "#D5E9E2",
-    bottom: "#07110D",
-    topL: "#4F7F72",
-    bottomL: "#EEF3F0",
-    opacity: 1,
-    from: "82%",
-    to: "-9%",
-  },
-];
-
-function Layer({
-  layer,
-  progress,
-  reduce,
-}: {
-  layer: (typeof LAYERS)[number];
-  progress: ReturnType<typeof useSpring>;
-  reduce: boolean;
-}) {
-  const y = useTransform(
-    progress,
-    [0, 1],
-    reduce ? [layer.to, layer.to] : [layer.from, layer.to],
-  );
-
-  return (
-    <motion.svg
-      aria-hidden="true"
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMax slice"
-      style={{
-        y,
-        opacity: layer.opacity,
-        ["--d-top" as string]: layer.top,
-        ["--d-bot" as string]: layer.bottom,
-        ["--l-top" as string]: layer.topL,
-        ["--l-bot" as string]: layer.bottomL,
-      }}
-      className="absolute inset-x-0 bottom-0 h-[78%] w-full"
-    >
-      <defs>
-        <linearGradient id={`m-${layer.id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop
-            offset="0"
-            className="[stop-color:var(--l-top)] dark:[stop-color:var(--d-top)]"
-          />
-          <stop
-            offset="1"
-            className="[stop-color:var(--l-bot)] dark:[stop-color:var(--d-bot)]"
-          />
-        </linearGradient>
-      </defs>
-      <path d={layer.body} fill={`url(#m-${layer.id})`} />
-      {layer.shade.map((d, i) => (
-        <polygon key={`s${i}`} points={d} fill="rgba(0,16,12,0.34)" />
-      ))}
-      {layer.snow.map((d, i) => (
-        <polygon key={`n${i}`} points={d} fill="rgba(247,252,250,0.93)" />
-      ))}
-    </motion.svg>
-  );
-}
-
-function RevealHeading({ text, reduce }: { text: string; reduce: boolean }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-
-  return (
-    <h2
-      ref={ref}
-      aria-label={text}
-      className="mx-auto max-w-4xl text-5xl font-medium leading-[1.08] text-[#0B1F1A] dark:text-[#F2FBF7] [text-shadow:0_2px_30px_rgba(255,255,255,0.6)] dark:[text-shadow:0_2px_30px_rgba(0,0,0,0.55)] md:text-6xl lg:text-7xl rtl:leading-[1.3] ltr:tracking-tight"
-    >
-      {text.split(" ").map((word, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="mx-[0.13em] inline-block overflow-hidden py-[0.08em] align-bottom"
-        >
-          <motion.span
-            className="inline-block"
-            initial={{ y: reduce ? 0 : "110%" }}
-            animate={inView ? { y: 0 } : undefined}
-            transition={{ duration: 0.9, delay: i * 0.08, ease }}
-          >
-            {word}
-          </motion.span>
-        </span>
-      ))}
-    </h2>
-  );
-}
 
 export default function Closing() {
   const { lang, t } = useLang();
-  const isAr = lang === "ar";
-  const reduce = !!useReducedMotion();
-
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "center center"],
-  });
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 28,
-    mass: 0.35,
-  });
-  const photoY = useTransform(
-    progress,
-    [0, 1],
-    reduce ? ["-6%", "-6%"] : ["70%", "-6%"],
-  );
-  const textY = useTransform(progress, [0, 1], reduce ? [0, 0] : [40, 0]);
-
   return (
-    <div
-      ref={ref}
-      id="start"
-      role="region"
-      aria-label={t(COPY.headline)}
-      dir={isAr ? "rtl" : "ltr"}
-      className="relative flex min-h-[100svh] flex-col items-center overflow-hidden bg-[#EEF3F0] px-6 pt-[20svh] text-center dark:bg-[#0A1210]"
+    <section
+      id="contact"
+      aria-label={t(COPY.heading)}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className="scroll-mt-20 py-10 md:py-14"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_38%_at_50%_34%,rgba(238,243,240,0.8),transparent_75%)] dark:bg-[radial-gradient(ellipse_60%_38%_at_50%_34%,rgba(10,18,16,0.7),transparent_75%)]"
-      />
-
-      {MOUNTAIN_IMAGE ? (
-        <motion.div
-          aria-hidden="true"
-          style={{ y: photoY }}
-          className="absolute inset-x-0 bottom-0 h-[78%] [mask-image:linear-gradient(to_bottom,transparent,#000_30%)]"
-        >
-          <Image
-            src={MOUNTAIN_IMAGE}
-            alt=""
-            fill
-            sizes="100vw"
-            quality={75}
-            className="object-cover object-top dark:opacity-60"
-          />
-        </motion.div>
-      ) : (
-        LAYERS.map((layer) => (
-          <Layer
-            key={layer.id}
-            layer={layer}
-            progress={progress}
-            reduce={reduce}
-          />
-        ))
-      )}
-      <motion.div style={{ y: textY }} className="relative z-10">
-        <RevealHeading text={t(COPY.headline)} reduce={reduce} />
-
-        <motion.div
-          initial={{ opacity: 0, y: reduce ? 0 : 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.5, ease }}
-          className="mt-10 flex justify-center"
-        >
-          <Link
-            href="/demo"
-            className="group inline-flex items-center gap-2.5 rounded-full bg-[#00E5A0] py-2.5 pe-2.5 ps-6 text-sm font-bold text-[#04130D] shadow-[0_8px_30px_-6px_rgba(0,229,160,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#33F0B5] hover:shadow-[0_12px_40px_-4px_rgba(0,229,160,0.85)]"
-          >
-            {t(COPY.cta)}
-            <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#04130D] text-[#00E5A0]">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                aria-hidden="true"
-                className="absolute transition-transform duration-300 ease-out group-hover:translate-x-8 rtl:-scale-x-100 rtl:group-hover:-translate-x-8"
+      <div className="container-main">
+        <div className="mx-auto max-w-[1170px] rounded-3xl bg-[#021C3D] bg-[radial-gradient(48%_62%_at_15%_100%,#DBE64C,transparent_100%),radial-gradient(42%_62%_at_0%_50%,rgba(120,196,100,0.95),transparent_100%),radial-gradient(45%_55%_at_100%_0%,rgba(31,74,144,0.95),transparent_100%)] px-5 py-16 text-center sm:rounded-[32px] sm:px-7 sm:py-20 md:px-12 md:py-[120px]">
+          <p className="mb-5 flex items-center justify-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#fff]/80 sm:mb-7 rtl:font-sans rtl:normal-case rtl:tracking-normal">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-[#DBE64C]"
+            />
+            {t(COPY.eyebrow)}
+          </p>
+          <Reveal>
+            <h2 className="mx-auto max-w-[890px] text-balance text-4xl font-medium leading-[1.05] tracking-[-0.04em] text-[#F6F7ED] md:text-[clamp(3.5rem,6vw,5.25rem)] md:leading-[1] rtl:font-bold rtl:leading-[1.3] rtl:tracking-normal">
+              {t(COPY.heading)}
+            </h2>
+            <p className="mx-auto mt-5 max-w-[530px] text-xl leading-[1.55] text-[#fff]/80 sm:mt-8">
+              {t(COPY.body)}
+            </p>
+            <div className="mt-8 flex justify-center sm:mt-9">
+              <Link
+                href="/demo"
+                className="inline-flex h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#DBE64C] px-6 text-base font-medium text-[#021C3D] transition-colors hover:bg-[#E6F060] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DBE64C] sm:w-auto"
               >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                aria-hidden="true"
-                className="absolute -translate-x-8 transition-transform duration-300 ease-out group-hover:translate-x-0 rtl:-scale-x-100 rtl:translate-x-8 rtl:group-hover:translate-x-0"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </span>
-          </Link>
-        </motion.div>
-      </motion.div>
-    </div>
+                {t(COPY.demo)} <Arrow />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
   );
 }

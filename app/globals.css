@@ -1,37 +1,17 @@
 @import "tailwindcss/index.css";
 @variant dark (&:where(.dark, .dark *));
+
 @theme {
   --max-width-container: 1800px;
-  --font-sans: var(--font-dm-sans), sans-serif;
 }
 
-html[lang="ar"] {
-  --font-sans: var(--font-cairo), sans-serif;
-}
-
-html[lang="en"] {
-  --font-sans: var(--font-dm-sans), sans-serif;
-}
-
-@layer components {
-  .container-main {
-    width: 100%;
-    max-width: var(--max-width-container);
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: clamp(1.5rem, 4vw, 5rem);
-    padding-right: clamp(1.5rem, 4vw, 5rem);
-  }
+@theme inline {
+  --font-sans: var(--app-font);
+  --font-mono: var(--font-geist-mono), monospace;
 }
 
 :root {
-  --color-emerald: #00e5a0;
-  --color-cyan: #00c2ff;
-  --color-violet: #7b61ff;
-  --color-green: #39d353;
   --color-bg: #050d0a;
-  --color-bg-dark: #030a07;
-  --color-surface: #0a1a14;
 }
 
 html {
@@ -40,52 +20,27 @@ html {
 }
 
 body {
+  --app-font: var(--font-geist-sans), sans-serif;
+  font-family: var(--app-font);
   background-color: var(--color-bg);
   color: white;
 }
-html[lang="ar"],
+
 html[lang="ar"] body {
-  font-family: var(--font-cairo), sans-serif;
+  --app-font: var(--font-cairo), sans-serif;
 }
 
-html[lang="en"],
-html[lang="en"] body {
-  font-family: var(--font-dm-sans), sans-serif;
-}
-@layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
+@layer components {
+  .container-main {
+    width: 100%;
+    max-width: var(--max-width-container);
+    margin-inline: auto;
+    padding-inline: clamp(1.5rem, 6.5vw, 5.5rem);
   }
 }
 
-@layer utilities {
-  .direction-rtl {
-    direction: rtl;
-  }
-}
-
-/* ─── Scrollbar ─── */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-bg-dark);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 229, 160, 0.3);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 229, 160, 0.5);
-}
-
-/* ─── Light theme ─── */
 [data-theme="light"] {
-  --color-bg: #e8f2ed;
-  --color-bg-dark: #d6e8df;
-  --color-surface: #ffffff;
+  --color-bg: #f6f7ed;
 }
 
 [data-theme="light"] body {
@@ -93,18 +48,11 @@ html[lang="en"] body {
   color: #0d1f18;
 }
 
-[data-theme="light"] section,
+[data-theme="light"] section:not(#hero),
 [data-theme="light"] footer {
   background-color: var(--color-bg) !important;
 }
 
-[data-theme="light"] #nbs > .absolute.inset-0,
-[data-theme="light"] #contact > .absolute.inset-0,
-[data-theme="light"] #webinars > .absolute.inset-0 {
-  display: none !important;
-}
-
-/* Text */
 [data-theme="light"] .text-white {
   color: #0d1f18 !important;
 }
@@ -135,11 +83,7 @@ html[lang="en"] body {
 [data-theme="light"] .text-\[\#00E5A0\] {
   color: #007a4d !important;
 }
-[data-theme="light"] #about .text-white\/70 {
-  color: #2a4a3e !important;
-}
 
-/* Backgrounds */
 [data-theme="light"] .bg-\[\#050D0A\],
 [data-theme="light"] .bg-\[\#030A07\],
 [data-theme="light"] .bg-\[\#0A1A14\] {
@@ -147,9 +91,6 @@ html[lang="en"] body {
 }
 [data-theme="light"] .bg-\[\#0D1F18\] {
   background-color: #1a3a2a !important;
-}
-[data-theme="light"] .bg-\[\#050D0A\]\/98 {
-  background-color: rgba(232, 242, 237, 0.98) !important;
 }
 [data-theme="light"] .bg-white {
   background-color: #fff !important;
@@ -163,11 +104,10 @@ html[lang="en"] body {
   background-color: rgba(0, 80, 50, 0.04) !important;
 }
 
-/* Borders and cards */
 [data-theme="light"] .border-white\/5,
+[data-theme="light"] .border-white\/6,
 [data-theme="light"] .border-white\/8,
-[data-theme="light"] .border-white\/10,
-[data-theme="light"] .border-white\/6 {
+[data-theme="light"] .border-white\/10 {
   border-color: rgba(0, 80, 50, 0.15) !important;
 }
 [data-theme="light"] .rounded-2xl.border {
@@ -181,15 +121,6 @@ html[lang="en"] body {
   border-color: rgba(0, 100, 60, 0.12) !important;
 }
 
-/* Gradient buttons keep their colors */
-[data-theme="light"] .from-\[\#00E5A0\] {
-  --tw-gradient-from: #00e5a0;
-}
-[data-theme="light"] .to-\[\#00C2FF\] {
-  --tw-gradient-to: #00c2ff;
-}
-
-/* Inputs */
 [data-theme="light"] input,
 [data-theme="light"] textarea {
   background-color: rgba(0, 80, 50, 0.05) !important;
@@ -201,29 +132,10 @@ html[lang="en"] body {
   color: rgba(0, 80, 50, 0.4) !important;
 }
 
-/* Section separators */
-[data-theme="light"] section + section {
-  border-top: 1px solid rgba(0, 100, 60, 0.08);
-}
-[data-theme="light"] section .blur-3xl {
-  opacity: 0.4 !important;
+html[lang="ar"] body :not([dir="ltr"], [dir="ltr"] *) {
+  letter-spacing: normal !important;
 }
 
-/* ─── Dark zones: the hero and the navbar while it sits over the hero ─── */
-[data-theme="light"] .hero-root,
-[data-theme="light"] .hero-root .bg-\[\#050D0A\] {
-  background-color: #050d0a !important;
-}
-[data-theme="light"] .hero-root .text-\[\#00E5A0\] {
-  color: #00e5a0 !important;
-}
-[data-theme="light"] .nav-on-hero .rounded-2xl.border {
-  background-color: rgb(7 20 15 / 0.9) !important;
-  border-color: rgb(255 255 255 / 0.1) !important;
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7) !important;
-}
-
-/* Only the current Navbar may be fixed at the top of the page */
 header.fixed:not([data-navbar="v7"]) {
   display: none !important;
 }
@@ -231,24 +143,6 @@ header.fixed:not([data-navbar="v7"]) {
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
   box-shadow: 0 0 0 1000px transparent inset !important;
   background-color: transparent !important;
-}
-
-#newsletter-email,
-#newsletter-email:hover,
-#newsletter-email:focus,
-#newsletter-email:active,
-#newsletter-email:-webkit-autofill,
-#newsletter-email:-webkit-autofill:hover,
-#newsletter-email:-webkit-autofill:focus {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: none !important;
-  box-shadow: 0 0 0 1000px transparent inset !important;
-  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
-  outline: none !important;
-  transition: background-color 9999s ease-in-out 0s;
 }
