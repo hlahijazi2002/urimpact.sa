@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLang } from "../context/LangContext";
 import type { L } from "./ui";
 
-const LOGIN = "https://emissionplatform.urimpact.sa/login";
+const LOGIN = "https://app.urimpact.sa/login";
 // الروابط تقابل id بكل قسم (platform / solutions / frameworks / nature / about)
 const LINKS: { id: string; label: L }[] = [
   { id: "platform", label: { en: "Platform", ar: "المنصة" } },
