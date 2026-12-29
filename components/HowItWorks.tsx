@@ -65,7 +65,7 @@ export default function HowItWorks() {
           {STEPS.map((s, i) => (
             <li
               key={i}
-              className="py-8 md:pe-6 lg:px-7 lg:first:ps-0 lg:last:pe-0"
+              className={`py-8 md:pe-6 lg:px-7 lg:first:ps-0 lg:last:pe-0 md:max-lg:border-[#fff]/10 ${i % 2 === 0 ? "md:max-lg:me-7 md:max-lg:border-e md:max-lg:pe-7" : "md:max-lg:pe-0"} ${i >= 2 ? "md:max-lg:!border-t" : ""}`}
             >
               <span
                 dir="ltr"
@@ -73,7 +73,7 @@ export default function HowItWorks() {
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-6 text-3xl font-medium text-[#F6F7ED]">
+              <h3 className="mt-6 text-3xl font-medium text-[#F6F7ED] md:max-lg:mt-8 md:max-lg:text-[38px]">
                 {t(s.t)}
               </h3>
               <p className="mt-3 text-base leading-relaxed text-[#F6F7ED]/70">

@@ -122,9 +122,9 @@ export default function Plans() {
               <Reveal key={i} delay={i * 0.08} className="h-full">
                 {/* الهوفر: يرتفع شوي ويصير البوردر أخضر */}
                 <li
-                  className={`flex h-full list-none flex-col rounded-3xl border p-8 transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-2.5 hover:border-[#00804D] hover:shadow-[0_24px_48px_-20px_rgba(2,28,61,0.3)] motion-reduce:hover:translate-y-0 ${p.hi ? "border-[#021C3D] bg-[#021C3D] text-[#fff]" : "border-[#DDE3D5] bg-white text-[#021C3D]"}`}
+                  className={`flex h-full list-none flex-col rounded-3xl border p-8 transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-2.5 hover:border-[#00804D] hover:shadow-[0_24px_48px_-20px_rgba(2,28,61,0.3)] motion-reduce:hover:translate-y-0 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:content-start md:max-lg:gap-x-12 ${p.hi ? "border-[#021C3D] bg-[#021C3D] text-[#fff]" : "border-[#DDE3D5] bg-white text-[#021C3D]"}`}
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 md:max-lg:col-start-1">
                     <h3 className="text-[28px] font-medium leading-tight tracking-tight">
                       {t(p.name)}
                     </h3>
@@ -135,7 +135,7 @@ export default function Plans() {
                     </span>
                   </div>
 
-                  <p className="mt-9 flex items-baseline gap-3">
+                  <p className="mt-9 flex items-baseline gap-3 md:max-lg:col-start-1">
                     <span className="text-[22px] font-medium">
                       {t(COPY.sar)}
                     </span>
@@ -143,17 +143,21 @@ export default function Plans() {
                       {p.price}
                     </span>
                   </p>
-                  <p className="mt-4 text-[15px] font-semibold">
+                  <p className="mt-4 text-[15px] font-semibold md:max-lg:col-start-1">
                     {t(p.billing)}
                   </p>
-                  <p className={`text-[15px] ${muted}`}>{t(p.yearly)}</p>
+                  <p className={`text-[15px] md:max-lg:col-start-1 ${muted}`}>
+                    {t(p.yearly)}
+                  </p>
                   <p
-                    className={`mt-6 min-h-12 text-base leading-normal ${muted}`}
+                    className={`mt-6 min-h-12 text-base leading-normal md:max-lg:col-start-1 ${muted}`}
                   >
                     {t(p.desc)}
                   </p>
 
-                  <ul className={`mt-8 border-t ${line}`}>
+                  <ul
+                    className={`mt-8 border-t md:max-lg:col-start-2 md:max-lg:row-start-1 md:max-lg:row-span-6 md:max-lg:mt-0 md:max-lg:self-start md:max-lg:border-t-0 ${line}`}
+                  >
                     {p.features.map((f, j) => (
                       <li
                         key={j}
@@ -168,7 +172,7 @@ export default function Plans() {
                     ))}
                   </ul>
 
-                  <div className="mt-auto pt-8">
+                  <div className="mt-auto pt-8 md:max-lg:col-start-1 md:max-lg:mt-0">
                     <Link
                       href="/demo"
                       className={`flex h-[52px] items-center justify-center rounded-full text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00804D] ${p.hi ? "bg-[#DBE64C] text-[#021C3D] hover:bg-[#E6F060]" : "text-[#021C3D] ring-1 ring-[#021C3D]/25 hover:bg-[#021C3D]/5"}`}
