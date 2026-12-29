@@ -124,7 +124,7 @@ export default function WhyThisExists() {
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
-                className={`relative isolate flex h-full min-h-[440px] list-none flex-col overflow-hidden rounded-[28px] bg-white p-7 ring-1 ring-[#021C3D]/10 transition-colors duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00804D] md:p-8 ${on ? "text-[#F6F7ED]" : "text-[#021C3D]"}`}
+                className={`relative isolate flex h-full min-h-[440px] list-none flex-col overflow-hidden rounded-[28px] bg-white p-7 ring-1 ring-[#021C3D]/10 transition-colors duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00804D] md:p-8 md:max-lg:grid md:max-lg:min-h-0 md:max-lg:grid-cols-[1.25fr_1fr] md:max-lg:content-start md:max-lg:gap-x-7 ${on ? "text-[#F6F7ED]" : "text-[#021C3D]"}`}
               >
                 {/* الطبقة الملونة اللي بتيجي من الجنب */}
                 <span
@@ -132,13 +132,13 @@ export default function WhyThisExists() {
                   className={`absolute inset-0 -z-10 origin-left transition-transform duration-500 ease-out motion-reduce:transition-none rtl:origin-right ${on ? "scale-x-100" : "scale-x-0"}`}
                   style={{ backgroundColor: c.color }}
                 />
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="max-w-[12ch] text-2xl font-medium leading-snug">
+                <div className="flex items-start justify-between gap-4 md:max-lg:col-span-2">
+                  <h3 className="max-w-[12ch] text-2xl font-medium leading-snug md:max-lg:max-w-none md:max-lg:text-[26px]">
                     {t(c.title)}
                   </h3>
                   <span
                     dir="ltr"
-                    className={`text-end leading-snug opacity-70 ${MONO} !text-[10px]`}
+                    className={`text-end leading-snug opacity-70 ${MONO} !text-[10px] md:max-lg:!text-[11px] md:max-lg:!leading-[18px]`}
                   >
                     {c.src[0]}
                     <br />
@@ -147,30 +147,30 @@ export default function WhyThisExists() {
                 </div>
                 <p
                   dir="ltr"
-                  className="mt-auto flex items-end gap-2 pt-12 rtl:justify-end"
+                  className="mt-auto flex items-end gap-2 pt-12 rtl:justify-end md:max-lg:col-start-1 md:max-lg:row-start-2 md:max-lg:mt-0 md:max-lg:gap-1 md:max-lg:pt-8"
                 >
-                  <span className="text-[clamp(4.5rem,8vw,7.5rem)] font-medium leading-none tracking-tight tabular-nums">
+                  <span className="text-[clamp(4.5rem,8vw,7.5rem)] font-medium leading-none tracking-tight tabular-nums md:max-lg:text-[108px]">
                     <CountUp to={Number(c.value)} />
                   </span>
-                  <span className="pb-2 text-4xl font-light md:text-5xl">
+                  <span className="pb-2 text-4xl font-light md:text-5xl md:max-lg:text-[72px] md:max-lg:font-normal md:max-lg:leading-none">
                     {c.unit}
                   </span>
                 </p>
-                <p className="mt-5 text-base leading-relaxed opacity-75">
+                <p className="mt-5 text-base leading-relaxed opacity-75 md:max-lg:col-start-1 md:max-lg:row-start-3 md:max-lg:text-[17px] md:max-lg:leading-normal">
                   {t(c.desc)}
                 </p>
                 <div
-                  className={`mt-7 border-t pt-5 transition-colors duration-500 ${on ? "border-[#F6F7ED]/25" : "border-[#021C3D]/10"}`}
+                  className={`mt-7 border-t pt-5 transition-colors duration-500 md:max-lg:col-start-2 md:max-lg:row-start-2 md:max-lg:row-span-2 md:max-lg:mt-0 md:max-lg:self-end md:max-lg:pt-6 ${on ? "border-[#F6F7ED]/25" : "border-[#021C3D]/10"}`}
                 >
                   <span
-                    className={`font-medium ${MONO} !text-[10px] ${on ? "text-[#F6F7ED]" : "text-[#0A7D4B]"}`}
+                    className={`font-medium ${MONO} !text-[10px] md:max-lg:!text-[11px] ${on ? "text-[#F6F7ED]" : "text-[#0A7D4B]"}`}
                   >
                     {t(COPY.withUs)}
                   </span>
-                  <p className="mt-2 text-xl font-medium leading-snug">
+                  <p className="mt-2 text-xl font-medium leading-snug md:max-lg:text-[23px]">
                     {t(c.wt)}
                   </p>
-                  <p className="mt-1.5 text-sm leading-relaxed opacity-75">
+                  <p className="mt-1.5 text-sm leading-relaxed opacity-75 md:max-lg:text-base">
                     {t(c.wd)}
                   </p>
                 </div>

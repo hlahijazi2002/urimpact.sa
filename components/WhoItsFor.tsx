@@ -122,10 +122,10 @@ export default function WhoItsFor() {
           {CARDS.map((c, i) => (
             <Reveal key={i} delay={i * 0.08} className="h-full">
               <li
-                className={`flex h-full list-none flex-col rounded-3xl p-6 sm:min-h-[300px] sm:p-7 ${c.s}`}
+                className={`flex h-full list-none flex-col rounded-3xl p-6 sm:min-h-[300px] sm:p-7 md:max-lg:min-h-[240px] ${c.s}`}
               >
                 <span className={`opacity-80 ${MONO} !text-xs`}>{t(c.k)}</span>
-                <h3 className="mt-10 text-[26px] font-medium leading-tight tracking-tight sm:mt-14">
+                <h3 className="mt-10 text-[26px] font-medium leading-tight tracking-tight sm:mt-14 md:max-lg:mt-[78px]">
                   {t(c.t)}
                 </h3>
                 <p className="mt-3 text-[15px] leading-normal opacity-85">
@@ -139,9 +139,9 @@ export default function WhoItsFor() {
         <Reveal className="mt-16">
           <div className="overflow-hidden rounded-3xl border border-[#DDE3D5]">
             {/* لما توقف على لوجو، الباقي بصير باهت */}
-            <div className="group/logos -mb-px -me-px grid grid-cols-2 md:grid-cols-5">
-              <div className="flex min-h-[172px] items-center border-b border-e border-[#DDE3D5] px-7">
-                <span className="max-w-[8ch] text-[28px] font-medium leading-[1.1] text-[#021C3D]">
+            <div className="group/logos -mb-px -me-px grid grid-cols-2 md:grid-cols-5 md:max-lg:grid-cols-3">
+              <div className="flex min-h-[172px] items-center border-b border-e border-[#DDE3D5] px-7 md:max-lg:col-span-3 md:max-lg:min-h-[151px]">
+                <span className="max-w-[8ch] text-[28px] font-medium leading-[1.1] text-[#021C3D] md:max-lg:max-w-none">
                   {t(COPY.working)}
                 </span>
               </div>
@@ -149,7 +149,7 @@ export default function WhoItsFor() {
                 <div
                   key={l.src}
                   data-logo
-                  className="group/item flex min-h-[172px] items-center justify-center border-b border-e border-[#DDE3D5] p-2"
+                  className="group/item flex min-h-[172px] items-center justify-center border-b border-e border-[#DDE3D5] p-2 md:max-lg:min-h-[151px]"
                 >
                   <Image
                     src={l.src}

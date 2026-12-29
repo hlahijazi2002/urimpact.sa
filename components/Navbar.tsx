@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLang } from "../context/LangContext";
 import type { L } from "./ui";
 
-const LOGIN = "https://app.urimpact.sa/login";
+const LOGIN = "https://emissionplatform.urimpact.sa/login";
 // الروابط تقابل id بكل قسم (platform / solutions / frameworks / nature / about)
 const LINKS: { id: string; label: L }[] = [
   { id: "platform", label: { en: "Platform", ar: "المنصة" } },
@@ -80,7 +80,7 @@ export default function Navbar() {
     >
       <nav
         aria-label="Main"
-        className="container-main grid h-[72px] grid-cols-[1fr_auto] items-center lg:h-20 lg:grid-cols-[1fr_auto_1fr]"
+        className="container-main grid h-[72px] md:max-lg:px-10 grid-cols-[1fr_auto] items-center lg:h-20 lg:grid-cols-[1fr_auto_1fr]"
       >
         <Link href={home} aria-label="URIMPACT" className="flex items-center">
           <Image
@@ -127,32 +127,41 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((o) => !o)}
-          className="flex h-11 items-center gap-2.5 justify-self-end rounded-full border border-white/35 px-5 text-[15px] font-semibold hover:bg-white/10 lg:hidden"
-          style={{ color: "#fff" }}
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            aria-hidden="true"
+        <div className="flex items-center gap-3 justify-self-end lg:hidden">
+          <Link
+            href="/demo"
+            className="hidden h-10 items-center rounded-full bg-[#DBE64C] px-5 text-sm font-medium transition-colors hover:bg-[#E6F060] md:inline-flex"
+            style={{ color: "#021C3D" }}
           >
-            {open ? (
-              <path d="M6 6l12 12M18 6L6 18" />
-            ) : (
-              <path d="M4 8h16M4 16h16" />
-            )}
-          </svg>
-          {t(open ? COPY.close : COPY.menu)}
-        </button>
+            {t(COPY.demo)}
+          </Link>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((o) => !o)}
+            className="flex h-11 items-center gap-2.5 rounded-full border border-white/35 px-5 text-[15px] font-semibold hover:bg-white/10 lg:hidden"
+            style={{ color: "#fff" }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {open ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M4 8h16M4 16h16" />
+              )}
+            </svg>
+            {t(open ? COPY.close : COPY.menu)}
+          </button>
+        </div>
       </nav>
 
       {open && (

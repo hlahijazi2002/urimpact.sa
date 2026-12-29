@@ -48,7 +48,7 @@ function Headline({ lines }: { lines: { text: string; accent?: boolean }[] }) {
   return (
     <h1
       aria-label={lines.map((l) => l.text).join(" ")}
-      className="mx-auto max-w-6xl text-[min(10.5vw,2.75rem)] font-medium leading-[0.98] tracking-[-0.045em] sm:text-[clamp(2.8rem,8.8vw,7.4rem)] sm:leading-[0.94] rtl:font-bold rtl:leading-[1.25] rtl:tracking-normal"
+      className="mx-auto max-w-6xl text-[min(10.5vw,2.75rem)] font-medium leading-[0.98] tracking-[-0.045em] sm:text-[clamp(2.8rem,8.8vw,7.4rem)] sm:leading-[0.94] md:text-[10.9vw] lg:text-[clamp(3.5rem,8.8vw,7.4rem)] rtl:font-bold rtl:leading-[1.25] rtl:tracking-normal"
     >
       {lines.map((line, li) => (
         <span
@@ -107,7 +107,7 @@ export default function Hero() {
     <section
       id="hero"
       dir={isAr ? "rtl" : "ltr"}
-      className="relative isolate flex min-h-[max(780px,100svh)] flex-col overflow-hidden sm:min-h-[max(1020px,100svh)]"
+      className="relative isolate flex min-h-[max(780px,100svh)] flex-col overflow-hidden sm:min-h-[max(1020px,100svh)] md:max-lg:min-h-0"
       style={{ backgroundColor: "#021C3D", color: "#fff" }}
     >
       {/* الخلفية: كحلي، ثم الصورة بتذوب من تحت، وفوقها التوهج */}
@@ -132,7 +132,7 @@ export default function Hero() {
         <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_100%_0%,rgba(42,92,180,0.7),transparent_70%),radial-gradient(60%_42%_at_6%_46%,rgba(100,170,85,0.65),transparent_75%),radial-gradient(55%_35%_at_32%_66%,rgba(40,105,60,0.45),transparent_75%)]" />
       </div>
 
-      <div className="container-main flex flex-1 flex-col pt-[7.25rem] sm:pt-32 lg:pt-48">
+      <div className="container-main flex flex-1 flex-col md:max-lg:px-10 pt-[7.25rem] sm:pt-32 md:pt-44 lg:pt-48">
         <div className="text-center">
           <Headline
             key={lang}
@@ -145,7 +145,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: reduce ? 0 : 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.9, ease }}
-            className="mx-auto mt-4 max-w-[680px] text-lg leading-[1.5] sm:mt-6 md:text-xl"
+            className="mx-auto mt-4 max-w-[680px] text-lg leading-[1.5] sm:mt-6 md:mt-9 md:max-w-[660px] md:text-xl lg:mt-6 lg:max-w-[680px]"
             style={{ color: "rgba(246,247,237,0.72)" }}
           >
             {t(COPY.sub)}
@@ -177,7 +177,7 @@ export default function Hero() {
         <div
           aria-hidden="true"
           dir="ltr"
-          className="pointer-events-none mx-[calc(50%-50vw+1rem)] mt-20 select-none sm:mx-[calc(50%-50vw)] sm:mt-10 md:mt-[5.5rem]"
+          className="pointer-events-none mx-[calc(50%-50vw+1rem)] mt-20 select-none sm:mx-[calc(50%-50vw)] sm:mt-10 md:mx-[calc(50%-50vw+1.75rem)] md:mt-[4.5rem] lg:mx-[calc(50%-50vw)] lg:mt-[5.5rem]"
         >
           <svg viewBox="0 0 1000 152" className="block h-auto w-full">
             <text
@@ -195,14 +195,14 @@ export default function Hero() {
           </svg>
         </div>
 
-        <div className="hidden min-h-[32px] flex-1 sm:block" />
+        <div className="hidden min-h-[32px] flex-1 lg:block" />
 
         {/* شريط الحقائق الزجاجي */}
         <motion.ul
           initial={{ opacity: 0, y: reduce ? 0 : 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 1.3, ease }}
-          className="relative z-10 mx-auto -mt-5 mb-24 grid w-full max-w-[1100px] grid-cols-2 overflow-hidden rounded-[20px] sm:mt-0 sm:mb-8 sm:rounded-3xl bg-white/10 ring-1 ring-white/30 backdrop-blur-xl md:mb-12 lg:grid-cols-4"
+          className="relative z-10 mx-auto -mt-5 mb-24 grid w-full max-w-[1100px] grid-cols-2 overflow-hidden rounded-[20px] sm:mt-4 sm:mb-8 lg:mt-0 sm:rounded-3xl bg-white/10 ring-1 ring-white/30 backdrop-blur-xl md:mb-10 lg:mb-12 lg:grid-cols-4"
         >
           {FACTS.map((f, i) => (
             <li
